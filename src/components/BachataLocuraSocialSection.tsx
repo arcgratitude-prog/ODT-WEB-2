@@ -93,11 +93,11 @@ export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProp
       ping: 'bg-fuchsia-400/50',
     },
     locura: {
-      passId: 'social-presale',
+      passId: 'social-locura-door',
       title: 'Bachata Locura',
       shortTitle: 'Locura',
       detail: 'Sun, Nov 22 · 4–9 PM',
-      price: '$15',
+      price: '$20',
       cta: 'Get Tickets',
       gradient: 'from-red-900 via-red-700 to-rose-800',
       glow: 'shadow-[0_0_30px_rgba(185,28,28,0.6)]',
@@ -327,7 +327,7 @@ export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProp
             </div>
 
             <BigBuyButton containerRef={setInlineBuyEl} config={buyConfig} onClick={() => onOpenBooking(buyConfig.passId)} />
-            <p className="text-center text-[11px] text-slate-400 -mt-4 mb-8">*$20 at the door · Pre-sale ends 11/21 · College students $15 with ID at the door</p>
+            <p className="text-center text-[11px] text-slate-400 -mt-4 mb-8">*College students $15 with ID at the door</p>
 
             {/* Essentials — schedule in one row */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8 max-w-2xl mx-auto">
