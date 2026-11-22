@@ -12,12 +12,19 @@ interface BachataLocuraSocialSectionProps {
   onNavigateToHome?: () => void;
 }
 
+// Which socials are currently open. A closed one shows greyed-out and
+// can't be clicked — flip a flag back to true when that event returns
+// (its full tab content below is untouched, just hidden behind the tab).
+const TAB_OPEN = { invasion: false, locura: true, labnight: false } as const;
+
 export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProps> = ({ 
   initialTab,
   onOpenBooking,
   onNavigateToHome 
 }) => {
-  const [activeTab, setActiveTab] = useState<'invasion' | 'locura' | 'labnight'>(initialTab ?? 'invasion');
+  const [activeTab, setActiveTab] = useState<'invasion' | 'locura' | 'labnight'>(
+    initialTab && TAB_OPEN[initialTab] ? initialTab : 'locura'
+  );
   const [copiedInvasionAddress, setCopiedInvasionAddress] = useState(false);
 
   const [copiedLocuraAddress, setCopiedLocuraAddress] = useState(false);
@@ -134,24 +141,15 @@ export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProp
         {/* Dual Social Selector Tabs - 2 Tabs Side-by-Side */}
         <div className="grid grid-cols-3 gap-2 p-2 rounded-2xl bg-slate-900/90 border border-slate-700 shadow-2xl max-w-2xl mx-auto w-full mt-2">
           <button
-            onClick={() => setActiveTab('invasion')}
-            className={`px-2.5 sm:px-4 py-3 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all flex flex-col items-center justify-center gap-1 text-center ${
-              activeTab === 'invasion'
-                ? 'bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white shadow-lg shadow-purple-600/40 border border-purple-400/50 scale-[1.02]'
-                : 'text-slate-400 hover:text-slate-200 bg-slate-800/40 border border-slate-800'
-            }`}
+            disabled
+            aria-disabled="true"
+            className="px-2.5 sm:px-4 py-3 rounded-xl font-bold text-xs sm:text-sm tracking-wide flex flex-col items-center justify-center gap-1 text-center bg-slate-800/20 border border-slate-800 text-slate-600 opacity-50 cursor-not-allowed"
           >
-            {/* Integrated Mobile-Friendly Date Badge */}
-            <span className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-sm border ${
-              activeTab === 'invasion'
-                ? 'bg-black/40 text-pink-200 border-white/30'
-                : 'bg-slate-900 text-pink-300 border border-pink-500/30'
-            }`}>
-              <Calendar className="w-2.5 h-2.5 text-pink-300" />
-              <span>Fri • Dec 11</span>
+            <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-slate-900 text-slate-500 border border-slate-700">
+              Coming Soon
             </span>
             <div className="flex items-center gap-1.5">
-              <Flame className="w-4 h-4 text-pink-400 shrink-0" />
+              <Flame className="w-4 h-4 shrink-0" />
               <span>Bachata Invasion</span>
             </div>
           </button>
@@ -180,23 +178,15 @@ export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProp
           </button>
 
           <button
-            onClick={() => setActiveTab('labnight')}
-            className={`px-2.5 sm:px-4 py-3 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all flex flex-col items-center justify-center gap-1 text-center ${
-              activeTab === 'labnight'
-                ? 'bg-gradient-to-r from-teal-500 to-cyan-600 text-white shadow-lg shadow-teal-600/40 border border-teal-300/50 scale-[1.02]'
-                : 'text-slate-400 hover:text-slate-200 bg-slate-800/40 border border-slate-800'
-            }`}
+            disabled
+            aria-disabled="true"
+            className="px-2.5 sm:px-4 py-3 rounded-xl font-bold text-xs sm:text-sm tracking-wide flex flex-col items-center justify-center gap-1 text-center bg-slate-800/20 border border-slate-800 text-slate-600 opacity-50 cursor-not-allowed"
           >
-            <span className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-sm border ${
-              activeTab === 'labnight'
-                ? 'bg-black/40 text-teal-200 border-white/30'
-                : 'bg-slate-900 text-teal-300 border border-teal-500/30'
-            }`}>
-              <Calendar className="w-2.5 h-2.5 text-teal-300" />
-              <span>3rd Fridays</span>
+            <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-slate-900 text-slate-500 border border-slate-700">
+              Coming Soon
             </span>
             <div className="flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-teal-300 shrink-0" />
+              <Sparkles className="w-4 h-4 shrink-0" />
               <span>Lab Night</span>
             </div>
           </button>
