@@ -8,10 +8,28 @@
 // details. This does not expose a list of bookings or anyone else's data.
 
 import { sql, ensureBookingsTable } from './_lib/db.js';
+import { PRIVATE_LESSON_PASS_NAME } from './_lib/privateLessons.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  // Public, read-only: which private-lesson slots are already taken.
+  // Returns only slot labels (no names/emails). Lives here to stay within
+  // the serverless function limit.
+  if (req.query.privateSlots) {
+    try {
+      await ensureBookingsTable();
+      const rows = await sql`
+        SELECT classes_included FROM bookings WHERE pass_name = ${PRIVATE_LESSON_PASS_NAME};
+      `;
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json({ booked: rows.map((r) => r.classes_included) });
+    } catch (err) {
+      console.error('Failed to fetch private lesson slots:', err);
+      return res.status(500).json({ error: 'Failed to fetch slots' });
+    }
   }
 
   const ticketId = (req.query.id || '').trim();

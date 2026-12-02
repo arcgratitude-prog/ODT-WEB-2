@@ -6,6 +6,7 @@
 import Stripe from 'stripe';
 import { sql, ensureMembersTable, ensureBookingsTable } from './_lib/db.js';
 import { verifyPassword } from './_lib/password.js';
+import { PRIVATE_LESSON_PASS_NAME, upcomingSlotLabels } from './_lib/privateLessons.js';
 import { getRealPriceInCents, isTaxablePass, calculateTaxCents, SALES_TAX_RATE } from './_lib/priceCatalog.js';
 import { getDiscountEventKey } from './_lib/discountEvents.js';
 
@@ -53,7 +54,25 @@ export default async function handler(req, res) {
     // the webhook when it actually creates the booking rows, so a bad or
     // tampered client value can't create an absurd number of tickets.
     const rawQty = parseInt(quantity, 10);
-    const qty = Number.isFinite(rawQty) ? Math.min(Math.max(rawQty, 1), 10) : 1;
+    const isPrivateLesson = passName === PRIVATE_LESSON_PASS_NAME;
+    const qty = isPrivateLesson ? 1 : (Number.isFinite(rawQty) ? Math.min(Math.max(rawQty, 1), 10) : 1);
+
+    // Private lessons: the slot (stored in classesIncluded) must be a real,
+    // still-upcoming slot and must not already be booked by someone else.
+    if (isPrivateLesson) {
+      if (!upcomingSlotLabels().includes(classesIncluded)) {
+        return res.status(400).json({ error: 'That time slot is no longer available. Please pick another slot.' });
+      }
+      await ensureBookingsTable();
+      const taken = await sql`
+        SELECT 1 FROM bookings
+        WHERE pass_name = ${PRIVATE_LESSON_PASS_NAME} AND classes_included = ${classesIncluded}
+        LIMIT 1;
+      `;
+      if (taken.length > 0) {
+        return res.status(409).json({ error: 'Sorry, that time slot was just booked. Please pick another slot.' });
+      }
+    }
 
     const realTotalInCents = realPricePerTicketCents * qty;
 

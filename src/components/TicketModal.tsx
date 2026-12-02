@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Sparkles, CheckCircle2, Calendar, MapPin, Download, QrCode, Ticket, ShieldCheck, User, Mail, Phone, ArrowRight, Lock, AlertCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { PASS_OPTIONS, SOCIAL_PASS_OPTION, SOCIAL_PASS_DOOR_OPTION, BACHATA_INVASION_PASS_OPTION, BOOT_CAMP_PASS_OPTION, LAB_NIGHT_PASS_OPTION, X1_MONTHLY_PASS_OPTION, X1_DROPIN_PASS_OPTION, STUDIO_INFO } from '../data/danceData';
+import { PASS_OPTIONS, SOCIAL_PASS_OPTION, SOCIAL_PASS_DOOR_OPTION, BACHATA_INVASION_PASS_OPTION, BOOT_CAMP_PASS_OPTION, LAB_NIGHT_PASS_OPTION, PRIVATE_LESSON_PASS_OPTION, X1_MONTHLY_PASS_OPTION, X1_DROPIN_PASS_OPTION, STUDIO_INFO } from '../data/danceData';
 import { TicketPass, CheckoutTheme } from '../types';
 import { getEventEndsAtISO } from '../utils/eventSchedule';
 import { CustomStripeCheckout } from './CustomStripeCheckout';
@@ -43,6 +43,7 @@ const getEventDateLabel = (passName: string): string => {
   if (/Boot Camp/i.test(passName)) return 'Sunday, November 22nd (1:30 PM - 3:30 PM)';
   if (/Lab Night/i.test(passName)) return 'Every 3rd Friday of the Month (7:00 PM - 10:30 PM)';
   if (/Invasion/i.test(passName)) return 'Friday, December 11th (8:00 PM - 1:00 AM)';
+  if (/Private Lesson/i.test(passName)) return 'Wednesday, 7:00 PM - 8:00 PM (Your Slot Is Listed Below)';
   if (/X1/i.test(passName)) return 'Private Session — Scheduled Directly With Albina & Antonio';
   // Weekly Tiers and class drop-ins: recurring, not a single calendar date.
   return 'Every Wednesday (See Your Selected Class Time Below)';
@@ -235,7 +236,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
 
   if (!isOpen) return null;
 
-  const allAvailablePasses = [BACHATA_INVASION_PASS_OPTION, SOCIAL_PASS_OPTION, SOCIAL_PASS_DOOR_OPTION, BOOT_CAMP_PASS_OPTION, LAB_NIGHT_PASS_OPTION, X1_MONTHLY_PASS_OPTION, X1_DROPIN_PASS_OPTION, ...PASS_OPTIONS];
+  const allAvailablePasses = [BACHATA_INVASION_PASS_OPTION, SOCIAL_PASS_OPTION, SOCIAL_PASS_DOOR_OPTION, BOOT_CAMP_PASS_OPTION, LAB_NIGHT_PASS_OPTION, PRIVATE_LESSON_PASS_OPTION, X1_MONTHLY_PASS_OPTION, X1_DROPIN_PASS_OPTION, ...PASS_OPTIONS];
   const currentPassOption = allAvailablePasses.find(p => p.id === selectedPassId) || PASS_OPTIONS[0];
   const isPaidPass = currentPassOption.price > 0;
   const theme = THEME_CLASSES[getCheckoutTheme(currentPassOption.id)];

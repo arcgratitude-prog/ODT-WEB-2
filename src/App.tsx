@@ -270,6 +270,7 @@ export default function App() {
             {/* Class Schedule Section */}
             <ScheduleSection
               onOpenBooking={handleOpenBooking}
+              onOpenDropInBooking={handleOpenDropInBooking}
             />
 
             {/* Drop-In Passes & Calculator Section */}

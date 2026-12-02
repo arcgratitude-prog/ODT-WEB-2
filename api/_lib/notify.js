@@ -91,6 +91,7 @@ function buildOrderReceiptEmail(order) {
   const isBootCamp = passNameLower.includes('boot camp');
   const isLabNight = passNameLower.includes('lab night');
   const isX1 = passNameLower.includes('x1');
+  const isPrivateLesson = passNameLower.includes('private lesson');
   const totalAmount = (order.totalAmountCents / 100).toFixed(2);
   const ticketIds = order.ticketIds && order.ticketIds.length > 0 ? order.ticketIds : [order.ticketId];
   const quantity = ticketIds.length;
@@ -119,6 +120,13 @@ function buildOrderReceiptEmail(order) {
     dateBig = 'DEC 11';
     dateSmall = 'FRIDAY';
     dj = 'DJ JR';
+  } else if (isPrivateLesson) {
+    // classesIncluded looks like "Private Lesson · Wed, Dec 9 · 7:10-7:20 PM"
+    const m = (order.classesIncluded || '').match(/Wed, (\w+ \d+) · (.+)$/);
+    timeLabel = m ? `${m[2]} EDT` : 'See your slot';
+    dateBig = m ? m[1].toUpperCase() : 'WEDNESDAY';
+    dateSmall = 'WEDNESDAY';
+    dj = null;
   } else if (isX1) {
     timeLabel = order.classesIncluded || '90 Minutes';
     dateBig = 'PRIVATE';

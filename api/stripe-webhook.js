@@ -179,6 +179,22 @@ export default async function handler(req, res) {
           ON CONFLICT (ticket_id) DO NOTHING;
         `;
       }
+
+      // Private-lesson slots: if two people paid for the same slot at the
+      // same moment, flag the later booking so staff can rebook/refund it.
+      if (ticketRows[0] && ticketRows[0].passName === 'Private Lesson (10 min)') {
+        const dupes = await sql`
+          SELECT ticket_id FROM bookings
+          WHERE pass_name = 'Private Lesson (10 min)' AND classes_included = ${ticketRows[0].classesIncluded}
+          ORDER BY created_at ASC, id ASC;
+        `;
+        if (dupes.length > 1 && dupes[0].ticket_id !== ticketRows[0].ticketId) {
+          await sql`
+            UPDATE bookings SET staff_note = 'DOUBLE-BOOKED SLOT - contact customer to rebook or refund'
+            WHERE ticket_id = ${ticketRows[0].ticketId};
+          `;
+        }
+      }
     }
   } catch (err) {
     console.error('Failed to save booking to database:', err);

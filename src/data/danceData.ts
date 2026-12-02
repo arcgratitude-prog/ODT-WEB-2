@@ -60,14 +60,30 @@ export const CLASSES_DATA: ClassItem[] = [
   }
 ];
 
-// 7:00-8:00 PM Wednesday is NOT a ticketed class anymore: it's free open
-// practice time, with optional 10-minute private lessons ($10, booked via
-// the link in the Instagram bio). Kept separate from CLASSES_DATA on
-// purpose so it can't be picked in any class/tier/drop-in selector.
+// 7:00-8:00 PM Wednesday is NOT a ticketed class: it's a free practice
+// social, with optional 10-minute private lessons ($10 each) booked by slot
+// in ScheduleSection (see src/utils/privateLessons.ts). Kept separate from
+// CLASSES_DATA on purpose so it can't be picked in any class/tier selector.
 export const PRACTICE_HOUR = {
   time: '7:00 PM - 8:00 PM',
-  title: 'Free Practice Time',
-  note: 'Plus 10-minute private lessons for $10 — book your slot with the link in our Instagram bio.'
+  title: 'FREE PRACTICE SOCIAL',
+  subtitle: '(10-minute private lessons for $10)',
+  note: 'Come practice for free. Want one-on-one feedback? Grab a 10-minute private lesson slot below.'
+};
+
+export const PRIVATE_LESSON_PASS_OPTION: PassOption = {
+  id: 'private-lesson',
+  name: 'Private Lesson (10 min)',
+  price: 10,
+  tagline: 'Wednesday, 7:00 PM - 8:00 PM @ Dance Factory Tampa',
+  classesCount: 1,
+  popular: false,
+  features: [
+    '10-minute one-on-one private lesson',
+    'Your time slot is reserved just for you',
+    'Held during our Free Practice Social'
+  ],
+  type: 'drop_in_1'
 };
 
 export const BACHATA_INVASION_PASS_OPTION: PassOption = {

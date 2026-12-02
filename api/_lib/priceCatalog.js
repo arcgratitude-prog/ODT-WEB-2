@@ -35,6 +35,7 @@ export const PRICE_CATALOG = {
   // Current tiers (from Dec 2026): two class-specific tiers.
   'Tier 1: Skills & Drills': 8000,
   'Tier 2: Urban Flow Style': 8000,
+  'Private Lesson (10 min)': 1000,
   '1 Class Drop-In': 1500, // Holiday special (through Dec 23) — was 2000
   '2 Class Drop-In': 2500, // Holiday special (through Dec 23) — was 3500
   '3 Class Drop-In': 5000,
