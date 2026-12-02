@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Ticket, Sparkles, Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { PASS_OPTIONS, CLASSES_DATA } from '../data/danceData';
+import { PrivateLessonSlots } from './PrivateLessonSlots';
 
 interface PricingSectionProps {
   onOpenBooking: (passTypeId?: string, quantity?: number) => void;
@@ -77,20 +78,21 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBooking, o
   return (
     <section id="passes" className="py-16 sm:py-20 lg:py-28 px-4 sm:px-6 lg:px-8 relative max-w-5xl mx-auto">
 
-      {/* Section Header */}
-      <div className="text-center space-y-4 mb-10 sm:mb-12">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-badge border border-red-500/40 text-xs font-bold text-red-400 uppercase tracking-[0.25em]">
+      {/* Section Header — this is THE place to buy; make it unmistakable */}
+      <div className="text-center space-y-4 mb-8 sm:mb-10">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-600 text-white border border-red-400/60 text-xs font-black uppercase tracking-[0.2em] shadow-lg shadow-red-600/40 animate-pulse">
           <Ticket className="w-3.5 h-3.5" />
-          CLASS TRACKS & PASSES
+          BOOK &amp; PAY HERE
         </div>
 
         <h2 className="text-3xl sm:text-5xl font-black text-white uppercase font-sans tracking-tight">
-          FIND YOUR <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-300 to-red-600 urban-text-glow">TRACK</span>
+          BOOK YOUR <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-300 to-red-600 urban-text-glow">CLASS</span>
         </h2>
 
-        <p className="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
-          Tap a track to see what's included, or just pick one and go.
+        <p className="text-slate-200 text-sm sm:text-base max-w-xl mx-auto font-semibold">
+          Tap an option below, then press <span className="text-red-400">Book</span> to sign up and pay.
         </p>
+        <ChevronDown className="w-6 h-6 text-red-400 mx-auto animate-bounce" />
       </div>
 
       {/* Minimal Expandable Pricing List */}
@@ -335,6 +337,35 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBooking, o
             </div>
           );
         })}
+
+        {/* Private lesson slots (Wednesday free practice social) */}
+        {(() => {
+          const isExpanded = expandedId === 'private-lessons';
+          return (
+            <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/[0.04] overflow-hidden transition-all duration-200">
+              <button
+                onClick={() => toggleExpanded('private-lessons')}
+                className="w-full flex items-center justify-between gap-4 p-4 sm:p-5 text-left"
+              >
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-black text-white uppercase tracking-tight">Private Lessons</h3>
+                  <p className="text-[11px] sm:text-xs text-slate-400">10 minutes one-on-one · Wednesdays 7:00 - 8:00 PM</p>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="text-xl sm:text-2xl font-black font-mono text-white">$10</span>
+                  <div className="p-1.5 rounded-full bg-white/10 text-slate-300">
+                    {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                  </div>
+                </div>
+              </button>
+              {isExpanded && (
+                <div className="px-4 sm:px-5 pb-5 pt-1 border-t border-white/10 animate-in fade-in duration-200">
+                  <PrivateLessonSlots onPick={(label) => onOpenDropInBooking('private-lesson', [label])} />
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </div>
 
     </section>
