@@ -77,7 +77,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
       image: coupleImg,
       tagline: 'EVERY WEDNESDAY NIGHT',
       title: 'Weekly Urban Bachata Classes',
-      subtitle: '7 PM Foundations • 8 PM Skills & Drills • 9 PM Urban Flow • Dance Factory Westshore Mall',
+      subtitle: '7 PM Free Practice • 8 PM Skills & Drills • 9 PM Urban Flow Partnerwork • Dance Factory Westshore Mall',
       location: 'Westshore Plaza Mall Unit A10',
       timeAgo: '6h ago',
       badge: 'WEEKLY CLASSES',

@@ -28,7 +28,6 @@ interface TicketModalProps {
 // as a literal count since those really are a fixed number of visits.
 const getClassesIncludedLabel = (passOption: { id: string; classesCount: number }, classTimes: string[]): string => {
   if (classTimes.length > 0) return classTimes.join(', ');
-  if (passOption.id === 'track-unlimited') return 'All Classes Included — Full Weekly Access';
   return `${passOption.classesCount} Class Session(s)`;
 };
 
@@ -247,7 +246,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
   // and now also the weekly tiers — e.g. a couple signing up for the same
   // Tier 2 track together. Drop-ins aren't included here since those
   // already have their own 1/2/3-class-count picker in PricingSection.
-  const QUANTITY_ELIGIBLE_IDS = ['social-invasion-10', 'social-presale', 'social-locura-door', 'track-foundations', 'track-progression', 'track-unlimited', 'x1-dropin', 'x1-monthly'];
+  const QUANTITY_ELIGIBLE_IDS = ['social-invasion-10', 'social-presale', 'social-locura-door', 'track-skills', 'track-urbanflow', 'x1-dropin', 'x1-monthly'];
   const canPickQuantity = QUANTITY_ELIGIBLE_IDS.includes(currentPassOption.id);
   const effectiveQuantity = canPickQuantity ? quantity : 1;
   const totalPrice = currentPassOption.price * effectiveQuantity;
@@ -266,7 +265,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
   const displayTotal = confirmedTotalDollars !== null ? confirmedTotalDollars : totalPrice;
   // Real weekly Tiers only — not drop-ins, not X1 (a separate program
   // that happens to share the same underlying "type" value).
-  const isTierPass = ['track-foundations', 'track-progression', 'track-unlimited'].includes(currentPassOption.id);
+  const isTierPass = ['track-skills', 'track-urbanflow'].includes(currentPassOption.id);
   // Active-member 20% discount is offered on the three ticketed Locura-
   // weekend events (Invasion, Locura, Boot Camp) — matches the actual
   // server-side check in create-payment-intent.js.

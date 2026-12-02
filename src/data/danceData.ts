@@ -25,23 +25,6 @@ export const STUDIO_INFO: StudioInfo = {
 
 export const CLASSES_DATA: ClassItem[] = [
   {
-    id: 'foundations',
-    time: '7:00 PM - 8:00 PM',
-    title: 'Bachata Foundation',
-    level: 'Beginner',
-    tag: 'Essential Tech',
-    description: 'A progressive series to establish strong fundamentals, technical proficiency, and partner connection — building your confidence for social dancing.',
-    focus: [
-      'Clean, comfortable technique',
-      'Proper technical skill building',
-      'Timing & musical interpretation',
-      'Partner connection basics'
-    ],
-    recommendedFor: 'Complete beginners, dancers new to Urban Bachata, or experienced dancers refining basic technique.',
-    instructorNote: 'No partner or prior experience required! We rotate partners during class so everyone gets to practice.',
-    iconName: 'Footprints'
-  },
-  {
     id: 'skills-drills',
     time: '8:00 PM - 9:00 PM',
     title: 'Skills and Drills',
@@ -61,7 +44,7 @@ export const CLASSES_DATA: ClassItem[] = [
   {
     id: 'urban-flow',
     time: '9:00 PM - 10:00 PM',
-    title: 'Urban Flow',
+    title: 'Urban Flow Partnerwork',
     level: 'Intermediate',
     tag: 'Sensual & Combinations',
     description: 'A progressive intermediate course blending traditional and modern bachata — refining technique, musical creativity, and footwork into effortless flow.',
@@ -76,6 +59,16 @@ export const CLASSES_DATA: ClassItem[] = [
     iconName: 'Flame'
   }
 ];
+
+// 7:00-8:00 PM Wednesday is NOT a ticketed class anymore: it's free open
+// practice time, with optional 10-minute private lessons ($10, booked via
+// the link in the Instagram bio). Kept separate from CLASSES_DATA on
+// purpose so it can't be picked in any class/tier/drop-in selector.
+export const PRACTICE_HOUR = {
+  time: '7:00 PM - 8:00 PM',
+  title: 'Free Practice Time',
+  note: 'Plus 10-minute private lessons for $10 — book your slot with the link in our Instagram bio.'
+};
 
 export const BACHATA_INVASION_PASS_OPTION: PassOption = {
   id: 'social-invasion-10',
@@ -174,14 +167,15 @@ export const LAB_NIGHT_PASS_OPTION: PassOption = {
 
 export const PASS_OPTIONS: PassOption[] = [
   {
-    id: 'track-foundations',
-    name: 'Tier 1: Solo Sesh',
+    id: 'track-skills',
+    name: 'Tier 1: Skills & Drills',
     price: 80,
-    tagline: 'One class a week, your pick. Ease in on your own terms.',
+    tagline: 'Skills & Drills every Wednesday for 4 weeks.',
     classesCount: 4,
     popular: false,
     features: [
-      '4 weeks — pick 1 class hour to attend weekly',
+      '4 weeks of Skills & Drills (8:00-9:00 PM)',
+      'Free practice time every Wednesday (7:00-8:00 PM)',
       'Access to our monthly Lab Night Practice Social',
       '20% off ODT socials',
       '10% off private lessons'
@@ -189,33 +183,15 @@ export const PASS_OPTIONS: PassOption[] = [
     type: 'cycle_4week'
   },
   {
-    id: 'track-progression',
-    name: 'Tier 2: Grindin’',
-    price: 105,
-    savings: 'MOST POPULAR TRACK',
-    tagline: 'Two classes a week. You’re building real momentum now.',
-    classesCount: 8,
-    popular: true,
-    features: [
-      '4 weeks — pick 2 class hours to attend weekly',
-      'Access to our monthly Lab Night Practice Social',
-      '20% off ODT socials',
-      '10% off private lessons'
-    ],
-    type: 'cycle_4week'
-  },
-  {
-    id: 'track-unlimited',
-    name: 'Tier 3: Locked In',
-    price: 125,
-    savings: 'FULL IMMERSION • BEST VALUE',
-    tagline: 'All 3 classes, every Wednesday. No half-stepping.',
-    classesCount: 12,
+    id: 'track-urbanflow',
+    name: 'Tier 2: Urban Flow Style',
+    price: 80,
+    tagline: 'Urban Flow Partnerwork every Wednesday for 4 weeks.',
+    classesCount: 4,
     popular: false,
     features: [
-      '4 weeks of Bachata Foundations classes (7:00-8:00 PM)',
-      '4 weeks of Skills & Drills classes (8:00-9:00 PM)',
-      '4 weeks of Urban Flow classes (9:00-10:00 PM)',
+      '4 weeks of Urban Flow Partnerwork (9:00-10:00 PM)',
+      'Free practice time every Wednesday (7:00-8:00 PM)',
       'Access to our monthly Lab Night Practice Social',
       '20% off ODT socials',
       '10% off private lessons'
@@ -225,14 +201,14 @@ export const PASS_OPTIONS: PassOption[] = [
   {
     id: 'dropin-1',
     name: '1 Class Drop-In',
-    price: 20,
-    tagline: 'Pick any single Wednesday class session',
+    price: 15,
+    tagline: 'Holiday Special — pick Skills & Drills or Urban Flow',
     classesCount: 1,
     popular: false,
     features: [
+      'Holiday drop-in special price',
       'Valid for 1 class of your choice',
-      'Choose 7PM, 8PM, or 9PM session',
-      'Flexible drop-in attendance',
+      'Choose the 8PM or 9PM session',
       'Digital Ticket on your phone'
     ],
     type: 'drop_in_1'
@@ -240,32 +216,17 @@ export const PASS_OPTIONS: PassOption[] = [
   {
     id: 'dropin-2',
     name: '2 Class Drop-In',
-    price: 35,
-    tagline: 'Attend any 2 Wednesday class sessions',
+    price: 25,
+    tagline: 'Holiday Special — both Wednesday classes',
     classesCount: 2,
     popular: false,
     features: [
-      'Valid for 2 classes of your choice',
-      'Mix & match any 7PM, 8PM, or 9PM sessions',
+      'Holiday drop-in special price',
+      'Valid for both classes: 8PM Skills & Drills + 9PM Urban Flow',
       'Flexible drop-in attendance',
       'Digital Ticket on your phone'
     ],
     type: 'drop_in_2'
-  },
-  {
-    id: 'dropin-full',
-    name: '3 Class Drop-In',
-    price: 50,
-    tagline: 'Full night — all 3 Wednesday class sessions',
-    classesCount: 3,
-    popular: false,
-    features: [
-      'Valid for all 3 Wednesday classes',
-      '7PM Foundations + 8PM Skills & Drills + 9PM Urban Flow',
-      'Best drop-in value for the full night',
-      'Digital Ticket on your phone'
-    ],
-    type: 'drop_in_full'
   }
 ];
 
@@ -309,8 +270,8 @@ export const SPECIAL_EVENTS: SpecialEvent[] = [
     badge: 'PROGRESSIVE COURSES',
     dateString: 'Starts the day you enroll — every Wednesday for 4 weeks',
     isoDate: '',
-    description: 'Structured 4-week tracks (Tier 1 Foundations $80, Tier 2 Progression $105, Tier 3 Unlimited $125) designed to elevate your social dancing confidence, technique, connection, and urban flow. Your 4 weeks start the moment you enroll — not on a fixed shared schedule.',
-    highlightText: '4-Week Tracks • Foundations ($80) • Progression ($105) • Unlimited ($125)',
+    description: 'Structured 4-week tracks (Tier 1 Skills & Drills $80, Tier 2 Urban Flow Style $80) designed to elevate your social dancing confidence, technique, connection, and urban flow. Your 4 weeks start the moment you enroll — not on a fixed shared schedule.',
+    highlightText: '4-Week Tiers • Skills & Drills ($80) • Urban Flow Style ($80)',
     isFree: false,
     ctaText: 'Register for 4-Week Tracks'
   }
@@ -324,7 +285,7 @@ export const FAQ_DATA: FAQItem[] = [
   },
   {
     question: 'How much do bachata classes cost in Tampa?',
-    answer: 'Drop-ins start at $20/class. Monthly tracks run $80–$125 depending on how many classes per week.',
+    answer: 'Drop-ins are $15 for 1 class or $25 for 2 (holiday special through Dec 23). 4-week tiers are $80.',
     category: 'Pricing'
   },
   {

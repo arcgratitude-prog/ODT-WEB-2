@@ -71,7 +71,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onOpenBooking }) => {
   const [hoverRating, setHoverRating] = useState<number>(0);
   const [name, setName] = useState<string>('');
   const [email, setEmail] = useState<string>('');
-  const [favoriteClass, setFavoriteClass] = useState<string>('7 PM Foundations & Essentials');
+  const [favoriteClass, setFavoriteClass] = useState<string>('7 PM Free Practice');
   const [title, setTitle] = useState<string>('');
   const [comment, setComment] = useState<string>('');
   
@@ -223,10 +223,10 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onOpenBooking }) => {
                 onChange={(e) => setFavoriteClass(e.target.value)}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-amber-400 focus:outline-none"
               >
-                <option value="7 PM Foundations & Essentials" className="bg-slate-950 text-white">Wednesday 7 PM - Foundations & Essentials</option>
+                <option value="7 PM Free Practice" className="bg-slate-950 text-white">Wednesday 7 PM - Free Practice Time</option>
                 <option value="8 PM Sensual Skills & Body Isolation" className="bg-slate-950 text-white">Wednesday 8 PM - Sensual Skills & Body Isolation</option>
-                <option value="9 PM Urban Flow & Partnerwork" className="bg-slate-950 text-white">Wednesday 9 PM - Urban Flow & Syncopated Partnerwork</option>
-                <option value="Wednesday Full Night Immersion" className="bg-slate-950 text-white">Wednesday Full Night Immersion (All 3 Classes)</option>
+                <option value="9 PM Urban Flow & Partnerwork" className="bg-slate-950 text-white">Wednesday 9 PM - Urban Flow Partnerwork</option>
+                <option value="Wednesday Full Night Immersion" className="bg-slate-950 text-white">Wednesday Full Night Immersion (Practice + Both Classes)</option>
               </select>
             </div>
 

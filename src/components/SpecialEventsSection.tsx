@@ -70,14 +70,14 @@ export const SpecialEventsSection: React.FC<SpecialEventsSectionProps> = ({ onOp
 
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <div className="text-left shrink-0">
-              <span className="text-[10px] text-red-300 uppercase block font-bold">12 Classes Bundle</span>
+              <span className="text-[10px] text-red-300 uppercase block font-bold">4-Week Tier</span>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-black text-red-400 font-mono">$125</span>
+                <span className="text-3xl font-black text-red-400 font-mono">$80</span>
               </div>
             </div>
 
             <button
-              onClick={() => onOpenBooking('track-unlimited')}
+              onClick={() => onOpenBooking('track-skills')}
               className="bg-gradient-to-r from-red-600 via-red-700 to-black hover:from-red-500 hover:to-zinc-900 text-white border border-red-500/50 shadow-lg shadow-red-600/40 w-full py-4 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2"
             >
               <Sparkles className="w-4 h-4 text-yellow-300" />

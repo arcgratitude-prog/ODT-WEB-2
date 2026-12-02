@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Clock, Footprints, Zap, Flame, CheckCircle, ChevronDown, ChevronUp } from 'lucide-react';
-import { CLASSES_DATA } from '../data/danceData';
+import { CLASSES_DATA, PRACTICE_HOUR } from '../data/danceData';
 
 interface ScheduleSectionProps {
   onOpenBooking: (passTypeId?: string, quantity?: number) => void;
@@ -52,13 +52,33 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({ onOpenBooking 
 
       {/* Single Unified Class List Block */}
       <div className="liquid-glass-panel rounded-3xl border border-white/15 overflow-hidden">
+        {/* 7-8 PM: free practice time (not a ticketed class) */}
+        <div className="p-5 sm:p-6">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10 shrink-0">
+              <Footprints className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-black text-white uppercase tracking-wide">{PRACTICE_HOUR.title}</h3>
+              <div className="mt-1">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border bg-emerald-500/20 text-emerald-300 border-emerald-500/40">Free</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs font-mono text-slate-400 mt-1">
+                <Clock className="w-3 h-3 text-red-400" />
+                <span>{PRACTICE_HOUR.time}</span>
+              </div>
+              <p className="text-xs text-slate-300 mt-2 leading-relaxed">{PRACTICE_HOUR.note}</p>
+            </div>
+          </div>
+        </div>
+
         {CLASSES_DATA.map((item, idx) => {
           const isExpanded = expandedClassId === item.id;
 
           return (
             <div
               key={item.id}
-              className={`p-5 sm:p-6 ${idx !== 0 ? 'border-t border-white/10' : ''}`}
+              className="p-5 sm:p-6 border-t border-white/10"
             >
               <button
                 onClick={() => setExpandedClassId(isExpanded ? '' : item.id)}

@@ -7,16 +7,15 @@ interface PricingSectionProps {
   onOpenDropInBooking: (passTypeId: string, classTimes: string[]) => void;
 }
 
-const DROP_IN_IDS = ['dropin-1', 'dropin-2', 'dropin-full'];
+const DROP_IN_IDS = ['dropin-1', 'dropin-2'];
 
-// How many of the 3 weekly class hours a customer picks for each tier track.
-// Foundations = pick 1 of the 3 hourly classes to attend each Wednesday.
-// Progression = pick 2 of the 3 hourly classes to attend each Wednesday.
-// Unlimited = all 3, always (no picking needed).
-const TRACK_PICK_COUNTS: Record<string, number> = {
-  'track-foundations': 1,
-  'track-progression': 2
+// Each tier is tied to one specific Wednesday class (no picking needed).
+const TRACK_FIXED_CLASS: Record<string, string> = {
+  'track-skills': 'skills-drills',
+  'track-urbanflow': 'urban-flow'
 };
+// Kept so the (unused for now) multi-pick UI below still compiles.
+const TRACK_PICK_COUNTS: Record<string, number> = {};
 
 export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBooking, onOpenDropInBooking }) => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -70,7 +69,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBooking, o
   };
 
   const handleBookTrack = (passId: string) => {
-    const classIds = selectedClassIdsByPass[passId] || [];
+    const fixed = TRACK_FIXED_CLASS[passId];
+    const classIds = fixed ? [fixed] : (selectedClassIdsByPass[passId] || []);
     onOpenDropInBooking(passId, getClassTimes(classIds));
   };
 

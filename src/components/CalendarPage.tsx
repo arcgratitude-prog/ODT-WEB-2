@@ -100,8 +100,8 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onOpenBooking, onNav
           timeStr: '7:00 PM – 10:00 PM',
           category: 'class',
           location: 'Dance Factory - WestShore Plaza Mall, Tampa, FL',
-          passTypeId: 'dropin-full',
-          description: '3 Progressive Classes: 7PM Foundations, 8PM Sensual Skills, 9PM Urban Flow & Partnerwork.',
+          passTypeId: 'dropin-2',
+          description: '7PM Free Practice Time, 8PM Skills & Drills, 9PM Urban Flow Partnerwork.',
           badge: 'WEEKLY CLASSES',
           color: 'from-red-600 to-rose-700 text-white'
         });
@@ -116,8 +116,8 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onOpenBooking, onNav
         timeStr: '7:00 PM – 10:00 PM',
         category: 'class',
         location: 'Dance Factory - WestShore Plaza Mall, Tampa, FL',
-        passTypeId: 'dropin-full',
-        description: '3 Progressive Classes: 7PM Foundations, 8PM Sensual Skills, 9PM Urban Flow & Partnerwork.',
+        passTypeId: 'dropin-2',
+        description: '7PM Free Practice Time, 8PM Skills & Drills, 9PM Urban Flow Partnerwork.',
         badge: 'WEEKLY CLASSES',
         color: 'from-red-600 to-rose-700 text-white'
       });
