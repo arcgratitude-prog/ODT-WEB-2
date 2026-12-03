@@ -143,6 +143,35 @@ export default async function handler(req, res) {
     // stops the "same person, two rows" display problem at check-in),
     // and any referral relationship that pointed at the removed account
     // gets repointed at the kept one instead of silently breaking.
+    // Bulk "extend everyone" (e.g. a class was cancelled for a holiday):
+    // pushes every ACTIVE, non-test member's expiration out by N days.
+    // Two-step: preview returns the count; the real run must echo that
+    // count back (confirmCount) so a stale/double click can't silently
+    // apply to a different set of people.
+    if (req.body && req.body.action === 'extend-all') {
+      const days = parseInt(req.body.days, 10);
+      if (!Number.isFinite(days) || days < 1 || days > 31) {
+        return res.status(400).json({ error: 'days must be between 1 and 31.' });
+      }
+      const eligible = await sql`
+        SELECT id FROM members
+        WHERE membership_expires_at > NOW() AND COALESCE(is_test_account, FALSE) = FALSE;
+      `;
+      if (req.body.preview) {
+        return res.status(200).json({ count: eligible.length });
+      }
+      if (parseInt(req.body.confirmCount, 10) !== eligible.length) {
+        return res.status(409).json({ error: 'The member list changed. Please try again.', count: eligible.length });
+      }
+      const updated = await sql`
+        UPDATE members
+        SET membership_expires_at = membership_expires_at + (${days} * INTERVAL '1 day'), updated_at = NOW()
+        WHERE membership_expires_at > NOW() AND COALESCE(is_test_account, FALSE) = FALSE
+        RETURNING id;
+      `;
+      return res.status(200).json({ success: true, extended: updated.length, days });
+    }
+
     const { keepMemberId, mergeMemberId } = req.body || {};
     if (!keepMemberId || !mergeMemberId) {
       return res.status(400).json({ error: 'keepMemberId and mergeMemberId are required.' });

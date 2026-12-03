@@ -60,6 +60,8 @@ export const AdminMembers: React.FC = () => {
   // two different emails and ended up with two disconnected accounts).
   // mergingId is the account being folded away; the typed email is the
   // account to keep everything under.
+  const [extendMsg, setExtendMsg] = useState<string | null>(null);
+  const [isExtending, setIsExtending] = useState(false);
   const [mergingId, setMergingId] = useState<number | null>(null);
   const [mergeTargetEmail, setMergeTargetEmail] = useState('');
   const [isMerging, setIsMerging] = useState(false);
@@ -315,6 +317,35 @@ export const AdminMembers: React.FC = () => {
 
   const activeCount = realMembers.filter((m) => m.isActive).length;
 
+  // Adds N days to every active (non-test) member's expiration — for weeks
+  // with no class (holidays). Previews the count and asks before applying.
+  const handleExtendAll = async (days: number) => {
+    setExtendMsg(null);
+    setIsExtending(true);
+    try {
+      const call = (body: object) => fetch('/api/admin-members', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': password },
+        body: JSON.stringify({ action: 'extend-all', days, ...body }),
+      });
+      const previewRes = await call({ preview: true });
+      const preview = await previewRes.json();
+      if (!previewRes.ok) { setExtendMsg(preview.error || 'Could not check members.'); return; }
+      if (preview.count === 0) { setExtendMsg('No active members to extend.'); return; }
+      const ok = window.confirm(`Add ${days} days to the expiration date of ${preview.count} active member${preview.count === 1 ? '' : 's'}?\n\nDo this only ONCE. It cannot be undone automatically.`);
+      if (!ok) return;
+      const res = await call({ confirmCount: preview.count });
+      const data = await res.json();
+      if (!res.ok) { setExtendMsg(data.error || 'Something went wrong.'); return; }
+      setExtendMsg(`Done — extended ${data.extended} member${data.extended === 1 ? '' : 's'} by ${data.days} days.`);
+      fetchMembers(password);
+    } catch {
+      setExtendMsg('Could not reach the server.');
+    } finally {
+      setIsExtending(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-950 text-white pb-16">
       <div className="sticky top-0 z-10 bg-slate-950/95 backdrop-blur border-b border-white/10 p-4">
@@ -362,6 +393,17 @@ export const AdminMembers: React.FC = () => {
               </div>
             </div>
           </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => handleExtendAll(7)}
+              disabled={isExtending}
+              className="flex-1 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 text-[11px] font-bold uppercase tracking-wide disabled:opacity-50"
+            >
+              {isExtending ? 'Working...' : '+7 days for all active members (no-class week)'}
+            </button>
+          </div>
+          {extendMsg && <p className="text-xs text-amber-200">{extendMsg}</p>}
 
           {/* Active Only / All toggle — this is the "one section shows
               everyone, one shows only who's currently active" the studio
