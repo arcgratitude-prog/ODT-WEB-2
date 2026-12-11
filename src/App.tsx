@@ -1,13 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
-import { BachataLocuraSocialSection } from './components/BachataLocuraSocialSection';
+import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
+import { EntryGate, SitePage } from './components/redesign/EntryGate';
+import { GlassHeader } from './components/redesign/GlassHeader';
+import { ClassPage } from './components/redesign/ClassPage';
+import { SocialPage } from './components/redesign/SocialPage';
 import { BachataX1Page } from './components/BachataX1Page';
-import { SpecialEventsSection } from './components/SpecialEventsSection';
-import { ScheduleSection } from './components/ScheduleSection';
-import { PricingSection } from './components/PricingSection';
-import { LocationSection } from './components/LocationSection';
-import { FAQSection } from './components/FAQSection';
 import { Footer } from './components/Footer';
 import { PolicyPage } from './components/PolicyPage';
 import { ResetPasswordPage } from './components/ResetPasswordPage';
@@ -37,7 +34,19 @@ export default function App() {
     if (key === 'locura' || key === 'invasion' || key === 'labnight') return key;
     return null;
   });
-  const [currentPage, setCurrentPage] = useState<'home' | 'social' | 'schedule' | 'review' | 'referral' | 'x1'>(deepLinkTab ? 'social' : 'home');
+  // v153 redesign: two main pages (Class = 'home', Social = 'social').
+  // A fresh visit to the root URL opens the entry screen (Social / Class
+  // buttons); /classes and /socials (and the event deep links above) skip
+  // it and open that page directly.
+  const pathPage = (): 'home' | 'social' | null => {
+    if (typeof window === 'undefined') return null;
+    const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    if (path === '/classes' || path === '/class') return 'home';
+    if (path === '/socials' || path === '/social') return 'social';
+    return null;
+  };
+  const [currentPage, setCurrentPage] = useState<'home' | 'social' | 'schedule' | 'review' | 'referral' | 'x1'>(() => deepLinkTab ? 'social' : (pathPage() ?? 'home'));
+  const [showGate, setShowGate] = useState<boolean>(() => !deepLinkTab && pathPage() === null);
   const [savedPasses, setSavedPasses] = useState<TicketPass[]>([]);
   const [isBookingOpen, setIsBookingOpen] = useState<boolean>(false);
   const [bookingPassTypeId, setBookingPassTypeId] = useState<string>('social-locura-door');
@@ -47,6 +56,7 @@ export default function App() {
   const [isStudentPortalOpen, setIsStudentPortalOpen] = useState<boolean>(false);
   const [isPolicyOpen, setIsPolicyOpen] = useState<boolean>(false);
   const [isStoryModalOpen, setIsStoryModalOpen] = useState<boolean>(false);
+  const mainRef = React.useRef<HTMLElement>(null);
   const [activeSection, setActiveSection] = useState<string>('schedule');
 
 
@@ -126,6 +136,37 @@ export default function App() {
     }
   };
 
+  // Entry screen / header switch. Each choice gets its own browser history
+  // entry so the phone's back button returns to the previous screen.
+  const goToSitePage = (page: SitePage) => {
+    const target = page === 'class' ? 'home' : 'social';
+    const url = page === 'class' ? '/classes' : '/socials';
+    if (window.location.pathname !== url) {
+      try {
+        window.history.pushState({ odtPage: target }, '', url + window.location.search);
+      } catch {
+        /* some embedded browsers block history changes; the page still switches */
+      }
+    }
+    setShowGate(false);
+    setCurrentPage(target);
+    window.scrollTo({ top: 0 });
+  };
+
+  useEffect(() => {
+    const onPop = () => {
+      const p = pathPage();
+      if (p) {
+        setShowGate(false);
+        setCurrentPage(p);
+      } else if (!deepLinkTab) {
+        setShowGate(true);
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   const handleOpenBooking = (passTypeId: string = 'dropin-1', quantity: number = 1) => {
     setBookingPassTypeId(passTypeId);
     setBookingClassTimes([]);
@@ -197,35 +238,60 @@ export default function App() {
     }
   }
 
+  const sitePage: SitePage | null = currentPage === 'home' ? 'class' : currentPage === 'social' ? 'social' : null;
+
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-slate-100 relative selection:bg-red-600 selection:text-white overflow-x-hidden">
-      
-      {/* Immersive Background Atmosphere (Red & Black) */}
+    <div className="min-h-screen bg-[#070606] text-slate-100 relative selection:bg-red-600 selection:text-white overflow-x-hidden">
+
+      {/* Background atmosphere */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[60%] rounded-full bg-red-900/25 blur-[120px]"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[70%] rounded-full bg-red-600/20 blur-[130px]"></div>
-        <div className="absolute top-[20%] right-[10%] w-[35%] h-[40%] rounded-full bg-red-950/30 blur-[100px]"></div>
+        <div className="absolute top-[30%] left-[-20%] w-[70%] h-[50%] rounded-full bg-red-900/20 blur-[120px]"></div>
+        <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-orange-700/10 blur-[130px]"></div>
       </div>
 
-      <div className="relative z-10">
-        {/* Floating Navbar */}
-        <Navbar
-          onOpenBooking={handleOpenBooking}
-          onOpenSavedPasses={() => setIsSavedPassesOpen(true)}
-          currentPage={currentPage}
-          onNavigate={handleNavigate}
-          activeSection={activeSection}
-          onOpenStoryModal={() => setIsStoryModalOpen(true)}
-          onOpenStudentPortal={() => setIsStudentPortalOpen(true)}
-        />
+      <LayoutGroup>
+        <AnimatePresence>
+          {showGate && <EntryGate onChoose={goToSitePage} />}
+        </AnimatePresence>
 
+        {!showGate && (
+          <GlassHeader
+            active={sitePage}
+            onSwitch={goToSitePage}
+            onOpenExtra={(page) => handleNavigate(page)}
+            onLogoClick={() => {
+              if (deepLinkTab || window.location.pathname === '/') {
+                goToSitePage(sitePage ?? 'class');
+                return;
+              }
+              try { window.history.pushState({}, '', '/' + window.location.search); } catch { /* ignore */ }
+              setShowGate(true);
+            }}
+            onOpenStudentPortal={() => setIsStudentPortalOpen(true)}
+            onOpenSavedPasses={() => setIsSavedPassesOpen(true)}
+          />
+        )}
+      </LayoutGroup>
 
+      {!showGate && (
+        <motion.main
+          key={currentPage}
+          className="relative z-10"
+          initial={{ clipPath: 'circle(0% at 50% 0%)' }}
+          animate={{ clipPath: 'circle(150% at 50% 0%)' }}
+          transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1], delay: 0.1 }}
+          onAnimationComplete={() => {
+            // Drop the clip once revealed so fixed children (buy bars) are never cut off.
+            if (mainRef.current) mainRef.current.style.clipPath = 'none';
+          }}
+          ref={mainRef}
+        >
         {currentPage === 'social' ? (
-          <div className="pt-20 sm:pt-24 min-h-[80vh]">
-            <BachataLocuraSocialSection
+          <div className="min-h-[80vh]">
+            <SocialPage
               initialTab={deepLinkTab ?? undefined}
               onOpenBooking={handleOpenBooking}
-              onNavigateToHome={() => handleNavigate('home')}
+              onGoToClass={() => goToSitePage('class')}
             />
             <Footer onOpenPolicy={() => setIsPolicyOpen(true)} />
           </div>
@@ -237,7 +303,7 @@ export default function App() {
             <Footer onOpenPolicy={() => setIsPolicyOpen(true)} />
           </div>
         ) : currentPage === 'schedule' ? (
-          <div className="pt-20 sm:pt-24 min-h-[80vh]">
+          <div className="pt-24 min-h-[80vh]">
             <CalendarPage
               onOpenBooking={handleOpenBooking}
               onNavigate={handleNavigate}
@@ -245,50 +311,32 @@ export default function App() {
             <Footer onOpenPolicy={() => setIsPolicyOpen(true)} />
           </div>
         ) : currentPage === 'review' ? (
-          <div className="pt-20 sm:pt-24 min-h-[80vh]">
+          <div className="pt-24 min-h-[80vh]">
             <ReviewPage
               onOpenBooking={handleOpenBooking}
             />
             <Footer onOpenPolicy={() => setIsPolicyOpen(true)} />
           </div>
         ) : currentPage === 'referral' ? (
-          <div className="pt-20 sm:pt-24 min-h-[80vh]">
+          <div className="pt-24 min-h-[80vh]">
             <ReferralProgramSection
               onOpenBooking={handleOpenBooking}
-              onNavigateHome={() => handleNavigate('home')}
+              onNavigateHome={() => goToSitePage('class')}
               onOpenStudentPortal={() => setIsStudentPortalOpen(true)}
             />
             <Footer onOpenPolicy={() => setIsPolicyOpen(true)} />
           </div>
         ) : (
           <>
-            {/* Hero Section */}
-            <Hero
-              onOpenBooking={handleOpenBooking}
-            />
-
-            {/* Class Schedule Section */}
-            <ScheduleSection
-              onOpenBooking={handleOpenBooking}
-            />
-
-            {/* Drop-In Passes & Calculator Section */}
-            <PricingSection
+            <ClassPage
               onOpenBooking={handleOpenBooking}
               onOpenDropInBooking={handleOpenDropInBooking}
             />
-
-            {/* Location & Studio Section */}
-            <LocationSection />
-
-            {/* FAQ Section */}
-            <FAQSection />
-
-            {/* Footer */}
             <Footer onOpenPolicy={() => setIsPolicyOpen(true)} />
           </>
         )}
-      </div>
+        </motion.main>
+      )}
 
       {/* Digital Pass Ticket Generator Modal */}
       <TicketModal
