@@ -5,7 +5,7 @@ import { GlassHeader } from './components/redesign/GlassHeader';
 import { ClassPage } from './components/redesign/ClassPage';
 import { SocialPage } from './components/redesign/SocialPage';
 import { BachataX1Page } from './components/BachataX1Page';
-import { Footer } from './components/Footer';
+import { SiteFooter as Footer } from './components/redesign/InfoSections';
 import { PolicyPage } from './components/PolicyPage';
 import { ResetPasswordPage } from './components/ResetPasswordPage';
 import { TicketModal } from './components/TicketModal';

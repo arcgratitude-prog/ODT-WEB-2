@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowDown, MessageCircle } from 'lucide-react';
 import { STUDIO_INFO } from '../../data/danceData';
-import { BachataLocuraSocialSection } from '../BachataLocuraSocialSection';
+import { SocialEvents } from './SocialEvents';
 import coupleImg from '../../assets/images/urban/couple.jpg';
 import streaksImg from '../../assets/images/urban/streaks.jpg';
 
@@ -61,8 +61,7 @@ export const SocialPage: React.FC<SocialPageProps> = ({ initialTab, onOpenBookin
       </div>
     </section>
 
-    {/* Existing events + ticket flow, untouched */}
-    <BachataLocuraSocialSection hideTitle initialTab={initialTab} onOpenBooking={onOpenBooking} onNavigateToHome={onGoToClass} />
+    <SocialEvents initialId={initialTab} onOpenBooking={onOpenBooking} />
 
     <section className="px-5 py-14 max-w-5xl mx-auto">
       <motion.div {...fadeUp} className="odt-glass rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-5">

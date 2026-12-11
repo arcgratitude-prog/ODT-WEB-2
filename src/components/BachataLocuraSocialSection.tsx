@@ -10,8 +10,6 @@ interface BachataLocuraSocialSectionProps {
   initialTab?: 'invasion' | 'locura' | 'labnight';
   onOpenBooking: (passTypeId?: string, quantity?: number) => void;
   onNavigateToHome?: () => void;
-  // The v153 Social page has its own big hero, so it hides this title.
-  hideTitle?: boolean;
 }
 
 // Which socials are currently open. A closed one shows greyed-out and
@@ -22,8 +20,7 @@ const TAB_OPEN = { invasion: false, locura: true, labnight: false } as const;
 export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProps> = ({ 
   initialTab,
   onOpenBooking,
-  onNavigateToHome,
-  hideTitle = false
+  onNavigateToHome 
 }) => {
   const [activeTab, setActiveTab] = useState<'invasion' | 'locura' | 'labnight'>(
     initialTab && TAB_OPEN[initialTab] ? initialTab : 'locura'
@@ -137,11 +134,9 @@ export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProp
       
       {/* Social Event Switcher Header */}
       <div className="text-center space-y-3 mb-8">
-{!hideTitle && (
         <h1 className="text-3xl sm:text-5xl font-black text-white uppercase font-sans tracking-tight">
           ODT <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-500 to-rose-400">SOCIALS</span>
         </h1>
-        )}
 
         {/* Dual Social Selector Tabs - 2 Tabs Side-by-Side */}
         <div className="grid grid-cols-3 gap-2 p-2 rounded-2xl bg-slate-900/90 border border-slate-700 shadow-2xl max-w-2xl mx-auto w-full mt-2">

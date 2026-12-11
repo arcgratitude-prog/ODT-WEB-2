@@ -2,9 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, ArrowDown, ChevronDown, MapPin, Users, Ticket, Smartphone } from 'lucide-react';
 import { CLASSES_DATA, PRACTICE_HOUR, PASS_OPTIONS, STUDIO_INFO } from '../../data/danceData';
-import { PricingSection } from '../PricingSection';
-import { LocationSection } from '../LocationSection';
-import { FAQSection } from '../FAQSection';
+import { PassesSection } from './PassesSection';
+import { VisitSection, FaqSection } from './InfoSections';
 import soloImg from '../../assets/images/urban/solo.jpg';
 import classImg from '../../assets/images/urban/classwide.jpg';
 import streaksImg from '../../assets/images/urban/streaks.jpg';
@@ -61,7 +60,8 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
       const passes = document.getElementById('passes')?.getBoundingClientRect();
       const pastHero = hero ? hero.bottom < 80 : false;
       const passesOnScreen = passes ? passes.top < window.innerHeight && passes.bottom > 0 : false;
-      setShowBar(pastHero && !passesOnScreen);
+      const nearEnd = window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 900;
+      setShowBar(pastHero && !passesOnScreen && !nearEnd);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
@@ -199,8 +199,7 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
         </div>
       </section>
 
-      {/* PASSES (existing booking + Stripe flow, untouched) */}
-      <PricingSection onOpenBooking={onOpenBooking} onOpenDropInBooking={onOpenDropInBooking} />
+      <PassesSection onOpenDropInBooking={onOpenDropInBooking} />
 
       {/* IMAGE BAND */}
       <section className="relative h-[70svh] min-h-[420px] overflow-hidden odt-grain">
@@ -217,8 +216,8 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
         </div>
       </section>
 
-      <LocationSection />
-      <FAQSection />
+      <VisitSection />
+      <FaqSection />
 
       {/* Sticky mobile booking bar */}
       <AnimatePresence>
