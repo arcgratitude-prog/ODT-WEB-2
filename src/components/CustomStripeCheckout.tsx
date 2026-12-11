@@ -71,32 +71,32 @@ const ACCENT_CLASSES: Record<CheckoutTheme, {
   spinner: string;
   spinnerText: string;
 }> = {
-  red: {
-    selectedBorder: 'border-red-400/50',
-    checkIcon: 'text-red-400',
-    payButtonBorder: 'border-red-400/50',
-    payButtonBg: 'bg-red-400/5 hover:bg-red-400/10',
-    payButtonText: 'text-red-300',
-    spinner: 'text-red-400',
-    spinnerText: 'text-red-300',
+  red:   {
+    selectedBorder: 'border-[#ff5a2a]',
+    checkIcon: 'text-[#ff6a3d]',
+    payButtonBorder: 'border-transparent',
+    payButtonBg: 'odt-cta odt-sheen',
+    payButtonText: 'text-white',
+    spinner: 'text-[#ff6a3d]',
+    spinnerText: 'text-white/80',
   },
-  fuchsia: {
-    selectedBorder: 'border-fuchsia-400/50',
-    checkIcon: 'text-fuchsia-400',
-    payButtonBorder: 'border-fuchsia-400/50',
-    payButtonBg: 'bg-fuchsia-400/5 hover:bg-fuchsia-400/10',
-    payButtonText: 'text-fuchsia-300',
-    spinner: 'text-fuchsia-400',
-    spinnerText: 'text-fuchsia-300',
+  fuchsia:   {
+    selectedBorder: 'border-[#ff5a2a]',
+    checkIcon: 'text-[#ff6a3d]',
+    payButtonBorder: 'border-transparent',
+    payButtonBg: 'odt-cta odt-sheen',
+    payButtonText: 'text-white',
+    spinner: 'text-[#ff6a3d]',
+    spinnerText: 'text-white/80',
   },
-  silver: {
-    selectedBorder: 'border-slate-300/50',
-    checkIcon: 'text-slate-200',
-    payButtonBorder: 'border-slate-300/50',
-    payButtonBg: 'bg-slate-300/5 hover:bg-slate-300/10',
-    payButtonText: 'text-slate-200',
-    spinner: 'text-slate-200',
-    spinnerText: 'text-slate-300',
+  silver:   {
+    selectedBorder: 'border-[#ff5a2a]',
+    checkIcon: 'text-[#ff6a3d]',
+    payButtonBorder: 'border-transparent',
+    payButtonBg: 'odt-cta odt-sheen',
+    payButtonText: 'text-white',
+    spinner: 'text-[#ff6a3d]',
+    spinnerText: 'text-white/80',
   },
 };
 
@@ -111,10 +111,10 @@ const MethodRow: React.FC<{
   <button
     type="button"
     onClick={onSelect}
-    className={`relative w-full text-left p-4 rounded-2xl transition-all duration-200 flex items-center justify-between ${
+    className={`relative w-full text-left px-4 h-14 rounded-2xl transition-all duration-200 flex items-center justify-between ${
       isSelected
-        ? `bg-white/[0.06] border ${accent.selectedBorder}`
-        : 'bg-white/[0.03] hover:bg-white/[0.05] border border-white/10'
+        ? `bg-[#ff5a2a]/10 border ${accent.selectedBorder}`
+        : 'bg-white/[0.04] border border-white/12'
     }`}
   >
     <div className="flex items-center space-x-3">
@@ -132,7 +132,7 @@ const MethodRow: React.FC<{
 const cardElementOptions = {
   style: {
     base: {
-      fontSize: '13px',
+      fontSize: '16px',
       fontFamily: 'inherit',
       color: '#ffffff',
       letterSpacing: '0.01em',
@@ -289,22 +289,18 @@ const InnerCheckoutForm: React.FC<{
   if (isSuccess) {
     return (
       <div className="text-center py-10 px-4 space-y-4">
-        <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shadow-[0_0_25px_rgba(16,185,129,0.35)]">
+        <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center">
           <CheckCircle2 className="w-9 h-9 text-emerald-400" />
         </div>
         <div>
-          <div className="text-xs font-mono font-bold uppercase tracking-widest text-emerald-400">
-            Payment Confirmed
-          </div>
-          <div className="text-lg font-black text-white uppercase mt-1 [text-shadow:0_0_10px_rgba(255,255,255,0.5)]">
-            {passName}
-          </div>
+          <div className="font-anton uppercase text-4xl text-white">Paid</div>
+          <div className="text-sm text-white/65 mt-1">{passName}</div>
         </div>
         <button
           onClick={onSuccess}
-          className="w-full py-3.5 rounded-2xl border border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-black text-xs uppercase tracking-[0.2em] transition-all"
+          className="w-full h-14 rounded-2xl odt-cta text-white font-bold text-sm uppercase tracking-wider"
         >
-          View My Ticket
+          See my ticket
         </button>
       </div>
     );
@@ -313,13 +309,7 @@ const InnerCheckoutForm: React.FC<{
   return (
     <div className="w-full max-w-md mx-auto relative">
       {/* Minimal dark checkout card */}
-      <div
-        className="rounded-3xl overflow-hidden border border-white/10"
-        style={{
-          background: '#0b0d12',
-          boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
-        }}
-      >
+      <div className="rounded-3xl overflow-hidden border border-white/12 bg-black/30">
         {/* Header */}
         <div className="px-6 pt-6 pb-5">
           <div className="flex items-baseline gap-2">
@@ -328,12 +318,12 @@ const InnerCheckoutForm: React.FC<{
                 ${originalPriceInDollars.toFixed(2)}
               </span>
             )}
-            <div className="text-3xl font-bold text-white">
+            <div className="font-anton text-4xl text-white">
               ${priceInDollars.toFixed(2)}
             </div>
           </div>
-          <div className="text-xs font-semibold uppercase tracking-widest text-slate-500 mt-1">
-            {passName}
+          <div className="text-sm text-white/55 mt-1">
+            Total to pay
           </div>
           {typeof taxInDollars === 'number' && taxInDollars > 0 && (
             <div className="text-[11px] text-slate-500 mt-1">
@@ -385,10 +375,10 @@ const InnerCheckoutForm: React.FC<{
               into the minimal design; card numbers never touch your own code. */}
           <div
             className={`transition-all duration-200 ${
-              selected === 'card' ? 'opacity-100 max-h-24 mt-1' : 'opacity-0 max-h-0 overflow-hidden'
+              selected === 'card' ? 'opacity-100 max-h-28 mt-1' : 'opacity-0 max-h-0 overflow-hidden'
             }`}
           >
-            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+            <div className="p-4 rounded-2xl bg-white/[0.06] border border-white/12">
               <CardElement options={cardElementOptions} />
             </div>
           </div>
@@ -405,7 +395,7 @@ const InnerCheckoutForm: React.FC<{
           <button
             onClick={handlePayNow}
             disabled={!stripe || isProcessing}
-            className={`w-full py-4 rounded-2xl border ${accent.payButtonBorder} ${accent.payButtonBg} ${accent.payButtonText} font-bold text-sm uppercase tracking-[0.15em] transition-all disabled:opacity-40 flex items-center justify-center gap-2`}
+            className={`w-full h-14 rounded-2xl border ${accent.payButtonBorder} ${accent.payButtonBg} ${accent.payButtonText} font-bold text-sm uppercase tracking-wider transition-all disabled:opacity-40 flex items-center justify-center gap-2`}
           >
             {isProcessing ? (
               <>
@@ -413,13 +403,13 @@ const InnerCheckoutForm: React.FC<{
                 <span>Processing...</span>
               </>
             ) : (
-              <span>Pay Now</span>
+              <span>Pay ${priceInDollars.toFixed(2)}</span>
             )}
           </button>
 
-          <div className="flex items-center justify-center gap-1.5 mt-4 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
-            <ShieldCheck className="w-3 h-3" />
-            <span>Secured by Stripe · SSL Encrypted</span>
+          <div className="flex items-center justify-center gap-1.5 mt-4 text-xs text-white/45">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>Secure payment by Stripe</span>
           </div>
         </div>
       </div>
@@ -529,7 +519,7 @@ export const CustomStripeCheckout: React.FC<CustomStripeCheckoutProps> = ({
   }, [passName, priceInDollars, customerName, customerEmail, customerPhone, referredBy, memberEmail, memberPassword, memberSessionToken]);
 
   if (loadError) {
-    return <div className="text-center py-8 text-sm text-red-400">{loadError}</div>;
+    return <div className="text-center py-8 px-4 text-sm text-red-300 rounded-2xl bg-red-500/10 border border-red-500/30">{loadError}</div>;
   }
 
   if (!clientSecret) {

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, Lock, MapPin, Navigation, Copy, Check, X, Maximize2, Plus } from 'lucide-react';
+import { ArrowRight, Lock, MapPin, Navigation, Copy, Check, X, Maximize2, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { SOCIAL_EVENTS, SocialEvent } from '../../data/socialEvents';
 import { STUDIO_INFO } from '../../data/danceData';
 
@@ -13,11 +13,16 @@ const ease = [0.16, 1, 0.3, 1] as const;
 
 export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBooking }) => {
   const firstOpen = SOCIAL_EVENTS.find((e) => e.open) ?? SOCIAL_EVENTS[0];
-  const initial = SOCIAL_EVENTS.find((e) => e.id === initialId && e.open) ?? firstOpen;
+  const initial = SOCIAL_EVENTS.find((e) => e.id === initialId) ?? firstOpen;
   const [activeId, setActiveId] = useState<SocialEvent['id']>(initial.id);
   const [flyerOpen, setFlyerOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const ev = SOCIAL_EVENTS.find((e) => e.id === activeId) ?? firstOpen;
+  const activeIdx = Math.max(0, SOCIAL_EVENTS.findIndex((e) => e.id === activeId));
+  const rotate = (dir: 1 | -1) => {
+    const n = SOCIAL_EVENTS.length;
+    setActiveId(SOCIAL_EVENTS[(activeIdx + dir + n) % n].id);
+  };
 
   // Floating ticket bar: shows while the event is on screen but its main
   // ticket button isn't.
@@ -32,8 +37,8 @@ export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBoo
       const c = ctaRef.current?.getBoundingClientRect();
       const h = window.innerHeight;
       const sectionOn = s ? s.top < h * 0.6 && s.bottom > h * 0.8 : false;
-      const ctaOn = c ? c.top < h && c.bottom > 0 : false;
-      setShowBar(sectionOn && !ctaOn);
+      const ctaPassed = c ? c.bottom < 0 : false;
+      setShowBar(sectionOn && ctaPassed);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
@@ -63,31 +68,78 @@ export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBoo
         Pick <span className="text-outline">your night</span>
       </h2>
 
-      {/* Event picker: date "ticket stubs" */}
-      <div className="mt-6 -mx-5 px-5 flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar">
-        {SOCIAL_EVENTS.map((e) => {
-          const isActive = e.id === activeId;
-          return (
-            <button
-              key={e.id}
-              disabled={!e.open}
-              onClick={() => setActiveId(e.id)}
-              aria-pressed={isActive}
-              className={`snap-start shrink-0 w-[40%] sm:w-48 rounded-3xl p-4 text-left border transition-all ${
-                isActive
-                  ? 'border-[#ff5a2a] bg-[#ff5a2a]/12 shadow-[0_12px_40px_-14px_rgba(255,90,42,0.8)]'
-                  : 'border-white/12 bg-white/[0.04]'
-              } ${e.open ? '' : 'opacity-45 cursor-not-allowed'}`}
-            >
-              <span className="block font-anton text-sm tracking-wider text-[#ff6a3d]">{e.month}</span>
-              <span className="block font-anton text-5xl text-white leading-none">{e.day}</span>
-              <span className="block mt-3 font-anton uppercase text-xl text-white leading-none">{e.name}</span>
-              <span className="mt-2 flex items-center gap-1 text-[10px] font-mono uppercase tracking-widest text-white/60">
-                {e.open ? `From $${e.price}` : (<><Lock className="w-3 h-3" /> Soon</>)}
-              </span>
-            </button>
-          );
-        })}
+      {/* 3D carousel: one event in front, the others behind. Swipe, tap a
+          side card, or use the arrows to rotate. */}
+      <div className="relative mt-8 h-[370px] sm:h-[420px] [perspective:1200px]">
+        <motion.div
+          className="absolute inset-0 touch-pan-y"
+          drag="x"
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.2}
+          onDragEnd={(_, info) => {
+            if (info.offset.x < -40 || info.velocity.x < -400) rotate(1);
+            else if (info.offset.x > 40 || info.velocity.x > 400) rotate(-1);
+          }}
+        >
+          {SOCIAL_EVENTS.map((e, i) => {
+            const n = SOCIAL_EVENTS.length;
+            let off = (i - activeIdx + n) % n;
+            if (off > n / 2) off -= n;
+            const isFront = off === 0;
+            const hidden = Math.abs(off) > 1;
+            return (
+              <motion.button
+                key={e.id}
+                type="button"
+                onClick={() => (isFront ? setFlyerOpen(true) : setActiveId(e.id))}
+                aria-label={isFront ? `View the ${e.name} flyer` : `Show ${e.name}`}
+                className="absolute left-1/2 top-0 w-[72%] sm:w-[320px] aspect-[4/5] -ml-[36%] sm:-ml-[160px] rounded-[28px] overflow-hidden text-left ring-1 ring-white/15 [transform-style:preserve-3d]"
+                animate={{
+                  x: `${off * 50}%`,
+                  scale: isFront ? 1 : 0.8,
+                  rotateY: off * -28,
+                  z: isFront ? 0 : -120,
+                  opacity: hidden ? 0 : isFront ? 1 : 0.55,
+                  zIndex: isFront ? 3 : hidden ? 0 : 2,
+                }}
+                transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+                style={{ boxShadow: isFront ? '0 30px 70px -20px rgba(255,90,42,0.55)' : '0 20px 50px -20px rgba(0,0,0,0.9)' }}
+              >
+                <img src={e.flyer} alt="" draggable={false} className={`absolute inset-0 w-full h-full object-cover ${e.open ? '' : 'grayscale'}`} />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+                <span className="absolute top-3 left-3 odt-glass rounded-xl px-2.5 py-1.5 text-center leading-none">
+                  <span className="block font-anton text-xs text-[#ff6a3d] tracking-wider">{e.month}</span>
+                  <span className="block font-anton text-2xl text-white">{e.day}</span>
+                </span>
+                {isFront && (
+                  <span className="absolute top-3 right-3 odt-glass rounded-full w-9 h-9 flex items-center justify-center">
+                    <Maximize2 className="w-4 h-4 text-white" />
+                  </span>
+                )}
+                <span className="absolute bottom-0 inset-x-0 p-4">
+                  <span className="block font-anton uppercase text-3xl text-white leading-none">{e.name}</span>
+                  <span className="mt-2 flex items-center gap-1 text-[10px] font-mono uppercase tracking-widest text-white/75">
+                    {e.open ? `Tickets $${e.price}` : (<><Lock className="w-3 h-3" /> Coming soon</>)}
+                  </span>
+                </span>
+              </motion.button>
+            );
+          })}
+        </motion.div>
+      </div>
+
+      <div className="mt-4 flex items-center justify-center gap-4">
+        <button onClick={() => rotate(-1)} aria-label="Previous event" className="w-12 h-12 rounded-full odt-glass flex items-center justify-center text-white">
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <div className="flex gap-1.5">
+          {SOCIAL_EVENTS.map((e) => (
+            <span key={e.id} className={`h-1.5 rounded-full transition-all ${e.id === activeId ? 'w-6 bg-[#ff5a2a]' : 'w-1.5 bg-white/30'}`} />
+          ))}
+        </div>
+        <button onClick={() => rotate(1)} aria-label="Next event" className="w-12 h-12 rounded-full odt-glass flex items-center justify-center text-white">
+          <ChevronRight className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Selected event */}
@@ -98,20 +150,8 @@ export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBoo
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.45, ease }}
-          className="mt-8 grid gap-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start"
+          className="mt-8 max-w-xl mx-auto"
         >
-          {/* Poster */}
-          <button
-            onClick={() => setFlyerOpen(true)}
-            className="group relative rounded-[28px] overflow-hidden ring-1 ring-white/15 -rotate-[1.5deg] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)]"
-            aria-label={`View the ${ev.name} flyer`}
-          >
-            <img src={ev.flyer} alt={`${ev.name} flyer`} className="w-full h-auto block" />
-            <span className="absolute bottom-3 right-3 odt-glass rounded-full w-10 h-10 flex items-center justify-center">
-              <Maximize2 className="w-4 h-4 text-white" />
-            </span>
-          </button>
-
           <div>
             <p className="text-[11px] font-mono uppercase tracking-[0.25em] text-white/60">{ev.tagline}</p>
             <h3 className="mt-2 font-anton uppercase text-6xl sm:text-7xl text-[#f5efe8] leading-[0.9]">{ev.name}</h3>

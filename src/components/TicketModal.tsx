@@ -356,125 +356,155 @@ export const TicketModal: React.FC<TicketModalProps> = ({
 
   const calendarUrl = generatedPass ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Urban Bachata Class @ Dance Factory')}&details=${encodeURIComponent(`Pass ID: ${generatedPass.ticketId}\nPass: ${generatedPass.passName}\nClasses: ${generatedPass.classesIncluded}`)}&location=${encodeURIComponent(STUDIO_INFO.fullAddress)}` : '#';
 
+  // Contact step submit (paid passes). Same rules as before: tier passes
+  // create or confirm the member account before payment opens.
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim()) return;
+    setAccountError(null);
+
+    if (isTierPass && !isRenewingAsLoggedInMember) {
+      if (password.length < 6) {
+        setAccountError('Password must be at least 6 characters.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setAccountError('Passwords do not match.');
+        return;
+      }
+      setIsCheckingAccount(true);
+      try {
+        const pendingReferralCode = localStorage.getItem('ai_urbano_pending_referral_code');
+        const res = await fetch('/api/member-signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, phone, password, referralCode: pendingReferralCode || undefined }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setAccountError(data.error || 'Could not create your account. Please try again.');
+          setIsCheckingAccount(false);
+          return;
+        }
+        if (data.isNewAccount) {
+          localStorage.removeItem('ai_urbano_pending_referral_code');
+        }
+      } catch {
+        setAccountError('Could not reach the server. Check your connection and try again.');
+        setIsCheckingAccount(false);
+        return;
+      }
+      setIsCheckingAccount(false);
+    }
+
+    setContactConfirmed(true);
+  };
+
+  const step = generatedPass ? 3 : isPaidPass && contactConfirmed ? 2 : 1;
+  const inputCls = 'w-full h-14 px-4 rounded-2xl bg-white/[0.06] border border-white/12 text-white text-base placeholder:text-white/30 focus:outline-none focus:border-[#ff5a2a] transition-colors';
+  const labelCls = 'block text-xs text-white/60 mb-1.5';
+
+  const contactFields = (
+    <>
+      <div>
+        <label className={labelCls}>Full name</label>
+        <input type="text" required autoComplete="name" placeholder="Alex Rivera" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
+      </div>
+      <div>
+        <label className={labelCls}>Email (your ticket goes here)</label>
+        <input type="email" required autoComplete="email" inputMode="email" placeholder="alex@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
+      </div>
+      <div>
+        <label className={labelCls}>Phone (optional)</label>
+        <input type="tel" autoComplete="tel" inputMode="tel" placeholder="(813) 555-0199" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls} />
+      </div>
+    </>
+  );
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-
-      <div className="relative w-full max-w-lg liquid-glass-panel rounded-3xl p-6 sm:p-8 border border-white/20 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
-
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors z-10"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        {!generatedPass ? (
-          <div className="space-y-6">
-            <div className="text-center space-y-2">
-              <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-badge border ${theme.badgeBorder} text-xs font-bold ${theme.badgeText} uppercase`}>
-                <Sparkles className="w-3.5 h-3.5 text-yellow-300 animate-pulse" />
-                {isPaidPass ? 'SECURE CHECKOUT' : 'DIGITAL CLASS TICKET'}
-              </div>
-              <h3 className="text-2xl font-black text-white uppercase font-sans">
-                {isPaidPass ? 'COMPLETE YOUR BOOKING' : 'CLAIM YOUR DANCE TICKET'}
-              </h3>
+    <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-md animate-fade-in" onClick={() => { if (!contactConfirmed) onClose(); }}>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        className="relative w-full sm:max-w-md odt-glass-strong rounded-t-[32px] sm:rounded-[32px] max-h-[92svh] overflow-y-auto overscroll-contain pb-[max(env(safe-area-inset-bottom),1.25rem)] animate-scale-up"
+      >
+        {/* Sheet header */}
+        <div className="sticky top-0 z-10 bg-[#0e0c0c]/90 backdrop-blur-xl px-5 pt-3 pb-4 border-b border-white/10">
+          <div className="mx-auto w-10 h-1.5 rounded-full bg-white/20 sm:hidden" />
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5">
+              {[1, 2, 3].map((n) => (
+                <span key={n} className={`h-1.5 rounded-full transition-all ${n <= step ? 'w-7 bg-[#ff5a2a]' : 'w-3 bg-white/20'}`} />
+              ))}
+              <span className="ml-2 text-xs text-white/55">
+                {step === 1 ? 'Your info' : step === 2 ? 'Payment' : 'Done'}
+              </span>
             </div>
+            <button onClick={onClose} aria-label="Close" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
 
-            {/* Selected Pass Summary Card */}
-            <div className={`bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 rounded-2xl p-4 sm:p-5 border ${theme.cardBorder} shadow-xl space-y-3`}>
-              <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
-                <div>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${theme.chipBg} ${theme.chipText} border ${theme.chipBorder} uppercase tracking-wider`}>
-                    {displayTotal === 0 ? 'FREE PASS CHECKOUT' : `CHECKOUT: $${displayTotal}`}
-                  </span>
-                  <h4 className="text-lg font-black text-white uppercase mt-1">
-                    {currentPassOption.name}{effectiveQuantity > 1 ? ` × ${effectiveQuantity}` : ''}
-                  </h4>
-                  <p className="text-xs text-slate-300 font-medium">
-                    {currentPassOption.tagline}
-                  </p>
+        <div className="px-5 pt-5">
+        {!generatedPass ? (
+          <div className="space-y-5">
+            {/* What you're buying */}
+            <div className="rounded-3xl p-5 bg-gradient-to-br from-[#ff5a2a]/20 via-[#e5262b]/10 to-transparent border border-[#ff5a2a]/30">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <h3 className="font-anton uppercase text-3xl text-white leading-none">
+                    {currentPassOption.name.replace(/ - Regular Price$/, '')}{effectiveQuantity > 1 ? ` × ${effectiveQuantity}` : ''}
+                  </h3>
+                  <p className="mt-2 text-sm text-white/65">{currentPassOption.tagline}</p>
                 </div>
                 <div className="text-right shrink-0">
-                  {displayTotal < totalPrice && (
-                    <div className="text-xs font-mono font-bold text-slate-500 line-through">
-                      ${totalPrice}
-                    </div>
-                  )}
-                  <div className={`text-xl sm:text-2xl font-mono font-black ${theme.priceText}`}>
-                    {displayTotal === 0 ? 'FREE' : `$${displayTotal}`}
-                  </div>
+                  {displayTotal < totalPrice && <div className="text-sm text-white/40 line-through">${totalPrice}</div>}
+                  <div className="font-anton text-4xl text-white">{displayTotal === 0 ? 'FREE' : `$${displayTotal}`}</div>
                 </div>
               </div>
 
-              {/* Quantity picker — only for the two social events, where
-                  buying for a group is a real thing. Locked to checkout
-                  once payment is underway so the charge can't shift under
-                  a half-submitted payment. */}
+              {initialClassTimes.length > 0 && (
+                <div className="mt-4 space-y-1">
+                  {initialClassTimes.map((t, idx) => (
+                    <p key={idx} className="text-sm font-semibold text-white">{t}</p>
+                  ))}
+                </div>
+              )}
+
               {canPickQuantity && !contactConfirmed && (
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wide">How many passes?</span>
-                  <div className="flex items-center gap-3 bg-black/30 rounded-full px-3 py-1.5 border border-white/10">
-                    <button
-                      type="button"
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      disabled={quantity <= 1}
-                      aria-label="Decrease ticket quantity"
-                      className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed text-white font-bold flex items-center justify-center transition-colors"
-                    >
+                <div className="mt-4 flex items-center justify-between">
+                  <span className="text-sm text-white/70">How many?</span>
+                  <div className="flex items-center gap-1 rounded-full bg-black/30 border border-white/10 p-1">
+                    <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1} aria-label="One less" className="w-10 h-10 rounded-full bg-white/10 text-white text-xl disabled:opacity-30">
                       &minus;
                     </button>
-                    <span className="text-white font-black text-sm w-4 text-center font-mono">{quantity}</span>
-                    <button
-                      type="button"
-                      onClick={() => setQuantity((q) => Math.min(6, q + 1))}
-                      disabled={quantity >= 6}
-                      aria-label="Increase ticket quantity"
-                      className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed text-white font-bold flex items-center justify-center transition-colors"
-                    >
+                    <span className="w-8 text-center font-anton text-2xl text-white">{quantity}</span>
+                    <button type="button" onClick={() => setQuantity((q) => Math.min(6, q + 1))} disabled={quantity >= 6} aria-label="One more" className="w-10 h-10 rounded-full bg-white/10 text-white text-xl disabled:opacity-30">
                       +
                     </button>
                   </div>
                 </div>
               )}
-              {effectiveQuantity > 1 && (
-                <p className="text-[10px] text-slate-400 font-mono">
-                  {effectiveQuantity} passes &middot; ${currentPassOption.price} each
-                </p>
-              )}
-
-              {initialClassTimes.length > 0 && (
-                <div className="pt-1">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1">
-                    Class{initialClassTimes.length > 1 ? 'es' : ''} Selected
-                  </span>
-                  <div className="space-y-1">
-                    {initialClassTimes.map((t, idx) => (
-                      <p key={idx} className="text-xs font-bold text-white">{t}</p>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {effectiveQuantity > 1 && <p className="mt-2 text-xs text-white/50">${currentPassOption.price} each</p>}
             </div>
 
             {isPaidPass ? (
               contactConfirmed ? (
                 <>
                   {isDiscountEligible && discountConfirmed !== null && (
-                    <div className={`mb-3 p-3 rounded-2xl border text-center ${
-                      discountConfirmed
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                        : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                    }`}>
-                      <p className="text-xs font-bold">
-                        {discountConfirmed
-                          ? '✓ Member discount applied to 1 ticket'
-                          : discountDeniedReason === 'already_used'
-                          ? "You've already used your member discount for this event"
-                          : 'Discount not applied — check your email/password'}
-                      </p>
+                    <div className={`p-3 rounded-2xl border text-center text-sm font-semibold ${discountConfirmed ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-amber-500/10 border-amber-500/30 text-amber-300'}`}>
+                      {discountConfirmed
+                        ? 'Member discount applied to 1 ticket'
+                        : discountDeniedReason === 'already_used'
+                        ? "You've already used your member discount for this event"
+                        : 'Discount not applied. Check your email and password.'}
                     </div>
                   )}
-                  {/* Custom minimal payment UI — handles card, Apple Pay, Google Pay */}
+                  <button type="button" onClick={() => setContactConfirmed(false)} className="text-sm text-white/60 underline underline-offset-2">
+                    Edit my info ({email})
+                  </button>
                   <CustomStripeCheckout
                     passName={currentPassOption.name}
                     priceInDollars={totalPrice}
@@ -493,132 +523,29 @@ export const TicketModal: React.FC<TicketModalProps> = ({
                       setConfirmedTaxDollars(typeof taxDollars === 'number' ? taxDollars : null);
                       setDiscountDeniedReason(deniedReason ?? null);
                     }}
-                    classesIncluded={
-                      getClassesIncludedLabel(currentPassOption, initialClassTimes)
-                    }
+                    classesIncluded={getClassesIncludedLabel(currentPassOption, initialClassTimes)}
                     ticketId={ticketIdRef.current}
-                  quantity={effectiveQuantity}
-                  theme={getCheckoutTheme(currentPassOption.id)}
-                />
+                    quantity={effectiveQuantity}
+                    theme={getCheckoutTheme(currentPassOption.id)}
+                  />
                 </>
               ) : (
-                /* Collect name + email before payment so we always have real
-                   contact info for the booking record and admin alert — card
-                   payments don't hand this over the way wallet payments do. */
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    if (!name.trim() || !email.trim()) return;
-                    setAccountError(null);
-
-                    if (isTierPass && !isRenewingAsLoggedInMember) {
-                      if (password.length < 6) {
-                        setAccountError('Password must be at least 6 characters.');
-                        return;
-                      }
-                      if (password !== confirmPassword) {
-                        setAccountError('Passwords do not match.');
-                        return;
-                      }
-                      setIsCheckingAccount(true);
-                      try {
-                        const pendingReferralCode = localStorage.getItem('ai_urbano_pending_referral_code');
-                        const res = await fetch('/api/member-signup', {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ name, email, phone, password, referralCode: pendingReferralCode || undefined }),
-                        });
-                        const data = await res.json();
-                        if (!res.ok) {
-                          setAccountError(data.error || 'Could not create your account. Please try again.');
-                          setIsCheckingAccount(false);
-                          return;
-                        }
-                        if (data.isNewAccount) {
-                          localStorage.removeItem('ai_urbano_pending_referral_code');
-                        }
-                      } catch {
-                        setAccountError('Could not reach the server. Check your connection and try again.');
-                        setIsCheckingAccount(false);
-                        return;
-                      }
-                      setIsCheckingAccount(false);
-                    }
-
-                    setContactConfirmed(true);
-                  }}
-                  className="space-y-4"
-                >
+                <form onSubmit={handleContactSubmit} className="space-y-4">
                   {isRenewingAsLoggedInMember && (
-                    <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <p className="text-[11px] text-emerald-300 leading-relaxed">
-                        Logged in as <span className="font-bold">{loggedInMember?.email}</span> — your info is pre-filled below.
-                      </p>
-                    </div>
+                    <p className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-300">
+                      Signed in as <span className="font-semibold">{loggedInMember?.email}</span>. Your info is filled in.
+                    </p>
                   )}
-                  <div>
-                    <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
-                      Full Name *
-                    </label>
-                    <div className="relative">
-                      <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. Alex Rivera"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className={`w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-950/80 border border-white/15 text-white text-xs focus:outline-none ${theme.focusBorder} transition-colors`}
-                      />
-                    </div>
-                  </div>
 
-                  <div>
-                    <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
-                      Email Address *
-                    </label>
-                    <div className="relative">
-                      <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                      <input
-                        type="email"
-                        required
-                        placeholder="e.g. alex@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className={`w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-950/80 border border-white/15 text-white text-xs focus:outline-none ${theme.focusBorder} transition-colors`}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
-                      Phone Number (Optional)
-                    </label>
-                    <div className="relative">
-                      <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                      <input
-                        type="tel"
-                        placeholder="e.g. (813) 555-0199"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        className={`w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-950/80 border border-white/15 text-white text-xs focus:outline-none ${theme.focusBorder} transition-colors`}
-                      />
-                    </div>
-                  </div>
+                  {contactFields}
 
                   {isDiscountEligible && (
-                    <div className="p-3 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 space-y-3">
+                    <div className="rounded-2xl border border-white/12 p-4 space-y-3">
                       {memberSessionToken ? (
-                        <div className="flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                          <span className="text-xs font-bold text-emerald-300">
-                            Logged in as an active member — your 20% discount will apply automatically to 1 ticket.
-                          </span>
-                        </div>
+                        <p className="text-sm text-emerald-300">Signed in as a member. Your 20% discount applies to 1 ticket.</p>
                       ) : (
                         <>
-                          <label className="flex items-center gap-2 cursor-pointer">
+                          <label className="flex items-center gap-3 cursor-pointer">
                             <input
                               type="checkbox"
                               checked={isClaimingDiscount}
@@ -629,38 +556,15 @@ export const TicketModal: React.FC<TicketModalProps> = ({
                                 setConfirmedTaxDollars(null);
                                 setDiscountDeniedReason(null);
                               }}
-                              className="w-4 h-4 rounded accent-emerald-500"
+                              className="w-5 h-5 rounded accent-[#ff5a2a]"
                             />
-                            <span className="text-xs font-bold text-emerald-300">
-                              I'm an active Tier member — apply my 20% discount
-                            </span>
+                            <span className="text-sm text-white">I'm a tier member, use my 20% off</span>
                           </label>
-
                           {isClaimingDiscount && (
                             <>
-                              <p className="text-[10px] text-slate-400">
-                                Confirm your password to redeem. The discount only applies to one ticket, even if you're buying more than one.
-                              </p>
-                              <div className="relative">
-                                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                                <input
-                                  type="email"
-                                  placeholder="Member email"
-                                  value={memberEmail}
-                                  onChange={(e) => setMemberEmail(e.target.value)}
-                                  className="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-950/80 border border-white/15 text-white text-xs focus:outline-none focus:border-emerald-400 transition-colors"
-                                />
-                              </div>
-                              <div className="relative">
-                                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                                <input
-                                  type="password"
-                                  placeholder="Member password"
-                                  value={memberPassword}
-                                  onChange={(e) => setMemberPassword(e.target.value)}
-                                  className="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-950/80 border border-white/15 text-white text-xs focus:outline-none focus:border-emerald-400 transition-colors"
-                                />
-                              </div>
+                              <p className="text-xs text-white/50">Works on one ticket per event.</p>
+                              <input type="email" autoComplete="email" placeholder="Member email" value={memberEmail} onChange={(e) => setMemberEmail(e.target.value)} className={inputCls} />
+                              <input type="password" autoComplete="current-password" placeholder="Member password" value={memberPassword} onChange={(e) => setMemberPassword(e.target.value)} className={inputCls} />
                             </>
                           )}
                         </>
@@ -669,236 +573,92 @@ export const TicketModal: React.FC<TicketModalProps> = ({
                   )}
 
                   {isTierPass && (
-                    <>
-                      {isRenewingAsLoggedInMember ? (
-                        <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                          <p className="text-[11px] text-emerald-300 leading-relaxed">
-                            Renewing on your logged-in account — no new password needed.
-                          </p>
+                    isRenewingAsLoggedInMember ? (
+                      <p className="text-sm text-emerald-300">Renewing on your account. No new password needed.</p>
+                    ) : (
+                      <div className="space-y-4">
+                        <p className="text-sm text-white/65">
+                          Tiers come with a member account so we can track your 4 weeks and perks. Set a password, or use your existing one to renew.
+                        </p>
+                        <div>
+                          <label className={labelCls}>Password</label>
+                          <input type="password" required minLength={6} autoComplete="new-password" placeholder="At least 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} />
                         </div>
-                      ) : (
-                        <>
-                          <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                            <p className="text-[11px] text-slate-300 leading-relaxed">
-                              <span className="font-bold text-white">A member account is required to purchase a Tier</span> — this tracks your active status and unlocks member perks (like discounted socials). Set a password below.
-                            </p>
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
-                              Create Password *
-                            </label>
-                            <div className="relative">
-                              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                              <input
-                                type="password"
-                                required
-                                minLength={6}
-                                placeholder="At least 6 characters"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                className={`w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-950/80 border border-white/15 text-white text-xs focus:outline-none ${theme.focusBorder} transition-colors`}
-                              />
-                            </div>
-                            <p className="text-[10px] text-slate-500 mt-1">Already a member? Enter your existing password to renew.</p>
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
-                              Confirm Password *
-                            </label>
-                            <div className="relative">
-                              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                              <input
-                                type="password"
-                                required
-                                minLength={6}
-                                placeholder="Re-enter password"
-                                value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                className={`w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-950/80 border border-white/15 text-white text-xs focus:outline-none ${theme.focusBorder} transition-colors`}
-                              />
-                            </div>
-                          </div>
-                        </>
-                      )}
-
-                      {accountError && (
-                        <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-start gap-2">
-                          <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                          <p className="text-[11px] text-red-300">{accountError}</p>
+                        <div>
+                          <label className={labelCls}>Confirm password</label>
+                          <input type="password" required minLength={6} autoComplete="new-password" placeholder="Type it again" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputCls} />
                         </div>
-                      )}
-                    </>
+                      </div>
+                    )
                   )}
 
-                  <div className="pt-2">
-                    <button
-                      type="submit"
-                      disabled={isCheckingAccount}
-                      className={`w-full py-4 rounded-2xl border ${theme.btnBorder} ${theme.btnGradient} text-xs font-black text-white uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl ${theme.btnShadow} transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed`}
-                    >
-                      <Sparkles className="w-4 h-4 text-yellow-300" />
-                      <span>{isCheckingAccount ? 'Setting Up Account...' : 'Continue to Payment'}</span>
-                    </button>
-                  </div>
+                  {accountError && (
+                    <p className="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-sm text-red-300 flex gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" /> {accountError}
+                    </p>
+                  )}
+
+                  <button type="submit" disabled={isCheckingAccount} className="w-full h-14 rounded-2xl odt-cta odt-sheen text-white font-bold uppercase tracking-wider text-sm flex items-center justify-center gap-2 disabled:opacity-60">
+                    {isCheckingAccount ? 'Setting up your account…' : (<>Continue to payment <ArrowRight className="w-4 h-4" /></>)}
+                  </button>
                 </form>
               )
             ) : (
-              /* Free pass keeps the simple name/email form, no payment needed */
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
-                    Full Name *
-                  </label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Alex Rivera"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className={`w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-950/80 border border-white/15 text-white text-xs focus:outline-none ${theme.focusBorder} transition-colors`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
-                    Email Address *
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                    <input
-                      type="email"
-                      required
-                      placeholder="e.g. alex@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className={`w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-950/80 border border-white/15 text-white text-xs focus:outline-none ${theme.focusBorder} transition-colors`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
-                    Phone Number (Optional)
-                  </label>
-                  <div className="relative">
-                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                    <input
-                      type="tel"
-                      placeholder="e.g. (813) 555-0199"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className={`w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-950/80 border border-white/15 text-white text-xs focus:outline-none ${theme.focusBorder} transition-colors`}
-                    />
-                  </div>
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className={`w-full py-4 rounded-2xl border ${theme.btnBorder} ${theme.btnGradient} text-xs font-black text-white uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl ${theme.btnShadow} transition-all active:scale-95`}
-                  >
-                    {isSubmitting ? (
-                      <span className="animate-pulse">Generating Pass...</span>
-                    ) : (
-                      <>
-                        <Sparkles className="w-4 h-4 text-yellow-300" />
-                        <span>Get Free Ticket Pass</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                {contactFields}
+                <button type="submit" disabled={isSubmitting} className="w-full h-14 rounded-2xl odt-cta text-white font-bold uppercase tracking-wider text-sm">
+                  {isSubmitting ? 'Making your ticket…' : 'Get my free ticket'}
+                </button>
               </form>
             )}
           </div>
         ) : (
-          /* Confirmation screen — only used for FREE passes now.
-             Paid passes are confirmed by Stripe's own checkout flow. */
-          <div className="space-y-6 text-center">
-
-            <div className="flex flex-col items-center">
-              <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center mb-2">
-                <CheckCircle2 className="w-7 h-7" />
-              </div>
-              <span className="text-xs font-mono font-bold text-emerald-400 uppercase tracking-widest">
-                PASS CONFIRMED & SAVED
-              </span>
-              <h3 className="text-2xl font-black text-white uppercase font-sans">
-                YOUR DIGITAL TICKET
-              </h3>
+          /* Confirmation (free passes; paid passes confirm inside checkout first) */
+          <div className="space-y-5 text-center">
+            <div className="mx-auto w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center">
+              <CheckCircle2 className="w-8 h-8 text-emerald-400" />
             </div>
+            <h3 className="font-anton uppercase text-4xl text-white">You're in</h3>
+            <p className="text-sm text-white/65">Your ticket is saved here and sent to {generatedPass.userEmail}.</p>
 
-            <div className={`liquid-glass-card rounded-3xl p-6 border ${theme.ticketBorder} text-left space-y-4 relative overflow-hidden bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 shadow-2xl`}>
-              <div className="flex justify-between items-start border-b border-white/10 pb-3">
-                <div>
-                  <span className={`text-[10px] font-mono font-bold ${theme.ticketAccent} uppercase block`}>
-                    {STUDIO_INFO.instagram} • TAMPA
-                  </span>
-                  <h4 className="text-base font-black text-white uppercase">
-                    {generatedPass.passName}
-                  </h4>
-                </div>
-                <div className="text-right">
-                  <span className="text-[10px] font-mono text-slate-400 block">TICKET ID</span>
-                  <span className="text-xs font-mono font-black text-white bg-slate-900 px-2 py-0.5 rounded border border-white/10">
-                    {generatedPass.ticketId}
-                  </span>
-                </div>
+            <div className="text-left rounded-3xl overflow-hidden border border-white/12">
+              <div className="odt-cta px-5 py-4">
+                <p className="text-xs text-white/80">Ticket {generatedPass.ticketId}</p>
+                <p className="font-anton uppercase text-2xl text-white leading-tight">{generatedPass.passName}</p>
               </div>
-
-              <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="bg-black/40 p-5 grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase block">Pass Holder</span>
-                  <span className="font-bold text-white">{generatedPass.userName}</span>
+                  <p className="text-xs text-white/50">Name</p>
+                  <p className="text-white font-semibold">{generatedPass.userName}</p>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase block">Price Paid</span>
-                  <span className="font-mono font-bold text-emerald-400">
-                    {generatedPass.price === 0 ? '$0 FREE' : `$${generatedPass.price}`}
-                  </span>
+                  <p className="text-xs text-white/50">Paid</p>
+                  <p className="text-white font-semibold">{generatedPass.price === 0 ? 'Free' : `$${generatedPass.price}`}</p>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-[10px] text-slate-400 uppercase block">Class{generatedPass.classesIncluded.includes(',') ? 'es' : ''} Selected</span>
-                  <span className="font-bold text-white">{generatedPass.classesIncluded}</span>
+                  <p className="text-xs text-white/50">For</p>
+                  <p className="text-white font-semibold">{generatedPass.classesIncluded}</p>
                 </div>
-              </div>
-
-              <div className="pt-3 border-t border-white/10 flex flex-col items-center justify-center space-y-2">
-                <div className="p-3 bg-white rounded-2xl shadow-inner flex items-center justify-center">
-                  <QrCode className="w-24 h-24 text-slate-950" />
+                <div className="col-span-2 flex flex-col items-center pt-3 border-t border-white/10">
+                  <div className="p-3 bg-white rounded-2xl">
+                    <QrCode className="w-24 h-24 text-black" />
+                  </div>
+                  <p className="mt-2 text-xs text-white/50">Show this at the door</p>
                 </div>
-                <span className="text-[10px] font-mono text-slate-400">
-                  Scan at studio entrance for fast check-in
-                </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <a
-                href={calendarUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`border ${theme.btnBorder} ${theme.btnGradient} py-3.5 rounded-2xl text-xs font-bold text-white uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95`}
-              >
-                <Calendar className="w-4 h-4" />
-                <span>Add To Calendar</span>
+            <div className="grid grid-cols-2 gap-2">
+              <a href={calendarUrl} target="_blank" rel="noopener noreferrer" className="h-14 rounded-2xl bg-white/10 border border-white/15 text-white font-semibold text-sm flex items-center justify-center gap-2">
+                <Calendar className="w-4 h-4" /> Add to calendar
               </a>
-
-              <button
-                onClick={onClose}
-                className="liquid-glass-btn liquid-btn-secondary py-3.5 rounded-2xl text-xs font-bold text-slate-200 hover:text-white uppercase tracking-wider"
-              >
-                Close & View Pass
+              <button onClick={onClose} className="h-14 rounded-2xl odt-cta text-white font-bold uppercase tracking-wider text-sm">
+                Done
               </button>
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
