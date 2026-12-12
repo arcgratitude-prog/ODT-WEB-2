@@ -90,12 +90,12 @@ export const BACHATA_INVASION_PASS_OPTION: PassOption = {
   id: 'social-invasion-10',
   name: 'Bachata Invasion Social Pass',
   price: 12,
-  tagline: 'Friday, December 11th @ Dance Factory Tampa (8:00 PM - 1:00 AM)',
+  tagline: 'Friday, December 18th @ Dance Factory Tampa (8:00 PM - 1:00 AM)',
   classesCount: 1,
   popular: true,
   features: [
     '8:00 - 9:00 PM Urban Bachata Class by Albina & Isaac (AI Urbano / ODT)',
-    '9:00 PM - 1:00 AM Social Dancing with DJ JR (90% Bachata / 10% Salsa)',
+    '9:00 PM - 1:00 AM Social Dancing with DJ Mambo Tribe (90% Bachata / 10% Salsa)',
     'Dance Factory Tampa (Westshore Plaza Mall Unit A10)',
     'Free Ample Mall Parking',
     'Digital Mobile Pass with Instant Check-In'

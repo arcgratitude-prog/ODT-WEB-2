@@ -327,7 +327,7 @@
 }
 
 .odt-glass {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 90, 40, 0.08) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(46, 232, 255, 0.07) 100%);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -343,8 +343,8 @@
 }
 
 .odt-cta {
-  background: linear-gradient(135deg, #ff5a2a 0%, #e5262b 60%, #b3121c 100%);
-  box-shadow: 0 10px 30px -8px rgba(255, 70, 40, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, #ff4fa8 0%, #ff2e93 45%, #c4126e 100%);
+  box-shadow: 0 10px 30px -8px rgba(255, 46, 147, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .odt-grain::after {
@@ -390,4 +390,21 @@
 
 @media (prefers-reduced-motion: reduce) {
   .odt-drift, .odt-ken, .odt-sheen::before { animation: none; }
+}
+
+/* v153b: graffiti palette helpers */
+.graffiti-glow { text-shadow: 0 0 18px rgba(255, 46, 147, 0.55), 3px 3px 0 rgba(46, 232, 255, 0.45); }
+.hue-pink { filter: hue-rotate(-32deg) saturate(1.25); }
+.graffiti-bg { position: relative; isolation: isolate; }
+.graffiti-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url('./assets/images/urban/graffiti-wall.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
 }

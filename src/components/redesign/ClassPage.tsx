@@ -78,12 +78,12 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
     <div>
       {/* HERO */}
       <section ref={heroRef} className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden odt-grain">
-        <img src={soloImg} alt="" className="absolute inset-0 w-full h-full object-cover object-[30%_center] odt-ken" />
-        <img src={streaksImg} alt="" className="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-30 odt-drift" />
+        <img src={soloImg} alt="" className="absolute inset-0 w-full h-full object-cover object-[30%_center] odt-ken hue-pink" />
+        <img src={streaksImg} alt="" className="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-30 odt-drift hue-pink" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/10 to-[#070606]" />
 
         <div className="relative px-5 pb-8 pt-28 max-w-5xl mx-auto w-full">
-          <motion.p {...fadeUp} className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#ff6a3d]">
+          <motion.p {...fadeUp} className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#2ee8ff]">
             AI Urbano · Every Wednesday
           </motion.p>
           <motion.h1
@@ -121,9 +121,9 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
       </section>
 
       {/* LINEUP */}
-      <section id="lineup" className="px-5 py-16 max-w-5xl mx-auto">
+      <section id="lineup" className="graffiti-bg px-5 py-16 max-w-5xl mx-auto">
         <motion.div {...fadeUp}>
-          <p className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#ff6a3d]">Tonight's floor</p>
+          <p className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#2ee8ff]">Tonight's floor</p>
           <h2 className="mt-2 font-anton uppercase text-6xl sm:text-7xl text-[#f5efe8]">
             Three hours.<br />
             <span className="text-outline">Three ways in.</span>
@@ -136,7 +136,7 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
             return (
               <motion.div key={l.id} {...fadeUp} transition={{ ...fadeUp.transition, delay: i * 0.06 }} className="odt-glass rounded-3xl overflow-hidden">
                 <button onClick={() => setOpenId(isOpen ? '' : l.id)} className="w-full flex items-center gap-4 p-5 text-left">
-                  <span className="font-anton text-3xl text-[#ff6a3d] w-[4.5rem] shrink-0 whitespace-nowrap">{shortTime(l.time)}</span>
+                  <span className="font-anton text-3xl text-[#2ee8ff] w-[4.5rem] shrink-0 whitespace-nowrap">{shortTime(l.time)}</span>
                   <span className="flex-1 min-w-0">
                     <span className="block font-anton uppercase text-2xl text-white leading-none">{l.title}</span>
                     <span className="mt-2 inline-block text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full border border-white/20 text-white/70">
@@ -158,12 +158,12 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
                         <ul className="space-y-1.5">
                           {l.focus.map((f) => (
                             <li key={f} className="text-sm text-white/85 flex gap-2">
-                              <span className="text-[#ff6a3d]">—</span>
+                              <span className="text-[#2ee8ff]">—</span>
                               {f}
                             </li>
                           ))}
                         </ul>
-                        <button onClick={() => scrollToId('passes')} className="text-sm font-semibold text-[#ff6a3d] inline-flex items-center gap-1">
+                        <button onClick={() => scrollToId('passes')} className="text-sm font-semibold text-[#2ee8ff] inline-flex items-center gap-1">
                           {l.id === 'practice' ? 'Book a private lesson' : 'Book this class'} <ArrowRight className="w-4 h-4" />
                         </button>
                       </div>
@@ -190,7 +190,7 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
             <motion.div key={s.n} {...fadeUp} className="odt-glass rounded-3xl p-5 min-w-[78%] sm:min-w-0 snap-start">
               <div className="flex items-start justify-between">
                 <span className="font-anton text-6xl text-white/90">{s.n}</span>
-                <s.icon className="w-6 h-6 text-[#ff6a3d]" />
+                <s.icon className="w-6 h-6 text-[#2ee8ff]" />
               </div>
               <h3 className="mt-3 font-anton uppercase text-2xl text-white">{s.t}</h3>
               <p className="mt-1 text-sm text-white/70">{s.d}</p>
@@ -203,7 +203,7 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
 
       {/* IMAGE BAND */}
       <section className="relative h-[70svh] min-h-[420px] overflow-hidden odt-grain">
-        <img src={classImg} alt="Couples dancing urban bachata in class" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+        <img src={classImg} alt="Couples dancing urban bachata in class" className="absolute inset-0 w-full h-full object-cover hue-pink" loading="lazy" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#070606] via-black/30 to-[#070606]/80" />
         <div className="relative h-full flex flex-col justify-end px-5 pb-10 max-w-5xl mx-auto">
           <motion.h2 {...fadeUp} className="font-anton uppercase text-6xl sm:text-8xl text-[#f5efe8] -rotate-[3deg] origin-left">
@@ -211,7 +211,7 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
             <span className="text-outline">Leave with a crew.</span>
           </motion.h2>
           <motion.p {...fadeUp} className="mt-4 text-sm text-white/80 flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#ff6a3d]" /> {STUDIO_INFO.fullAddress}
+            <MapPin className="w-4 h-4 text-[#2ee8ff]" /> {STUDIO_INFO.fullAddress}
           </motion.p>
         </div>
       </section>

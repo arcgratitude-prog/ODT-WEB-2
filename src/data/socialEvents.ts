@@ -1,4 +1,4 @@
-import invasionFlyer from '../assets/images/bachata_invasion_flyer.jpg';
+import invasionFlyer from '../assets/images/urban/invasion-dec18.jpg';
 import locuraFlyer from '../assets/images/bachata_locura_flyer.jpg';
 import labNightFlyer from '../assets/images/lab_night_flyer.jpg';
 
@@ -14,6 +14,7 @@ export interface SocialEvent {
   day: string; // e.g. "22" or "3RD FRI"
   dateLine: string; // e.g. "Sunday, Nov 22 · 4–9 PM"
   open: boolean;
+  closedLabel?: string; // shown instead of the price when open is false
   flyer: string;
   passId: string;
   price: number;
@@ -26,46 +27,20 @@ export interface SocialEvent {
 
 export const SOCIAL_EVENTS: SocialEvent[] = [
   {
-    id: 'locura',
-    name: 'Bachata Locura',
-    tagline: 'Velvet After Dark edition',
-    month: 'NOV',
-    day: '22',
-    dateLine: 'Sunday, Nov 22 · 4–9 PM',
-    open: true,
-    flyer: locuraFlyer,
-    passId: 'social-locura-door',
-    price: 20,
-    cta: 'Get tickets',
-    priceNote: 'College students $15 with ID at the door',
-    lineup: [
-      { time: '4 PM', title: 'Presocial class', who: 'Albina & Isaac' },
-      { time: '4–9 PM', title: 'Social dancing', who: 'DJ JR' },
-      { time: 'Live', title: 'Performances', who: 'Xavier & Jairo · Victoria & Shane' },
-    ],
-    addOn: {
-      title: 'Bachata Battle Boot Camp',
-      detail: '1:30–3:30 PM, same day · Albina & Isaac · includes the Locura social after',
-      price: 45,
-      passId: 'social-bootcamp',
-      cta: 'Add boot camp',
-    },
-  },
-  {
     id: 'invasion',
     name: 'Bachata Invasion',
     tagline: '90% bachata · 10% salsa',
     month: 'DEC',
-    day: '11',
-    dateLine: 'Friday, Dec 11 · 8 PM–1 AM',
-    open: false,
+    day: '18',
+    dateLine: 'Friday, Dec 18 · 8 PM–1 AM',
+    open: true,
     flyer: invasionFlyer,
     passId: 'social-invasion-10',
     price: 12,
-    cta: 'Get tickets',
+    cta: 'Buy ticket',
     lineup: [
       { time: '8 PM', title: 'Class', who: 'Albina & Isaac' },
-      { time: '9 PM–1 AM', title: 'Social dancing', who: 'DJ JR' },
+      { time: '9 PM–1 AM', title: 'Social dancing', who: 'DJ Mambo Tribe' },
     ],
   },
   {
@@ -76,15 +51,34 @@ export const SOCIAL_EVENTS: SocialEvent[] = [
     day: 'FRI',
     dateLine: 'Every 3rd Friday · 7–10:30 PM',
     open: false,
+    closedLabel: 'Coming soon',
     flyer: labNightFlyer,
     passId: 'social-labnight',
     price: 12,
-    cta: 'Get pass',
+    cta: 'Buy pass',
     priceNote: 'Free for active tier members, show your account at the door',
     lineup: [
       { time: '7 PM', title: 'Practice', who: 'Open bachata, salsa & zouk floor' },
       { time: 'All night', title: 'Connect & potluck', who: 'Bring a dish to share' },
       { time: 'Late', title: 'Play', who: 'Bring a board game' },
+    ],
+  },
+  {
+    id: 'locura',
+    name: 'Bachata Locura',
+    tagline: 'Velvet After Dark edition',
+    month: 'NEXT',
+    day: 'TBA',
+    dateLine: 'Next date coming soon',
+    open: false,
+    closedLabel: 'Next date TBA',
+    flyer: locuraFlyer,
+    passId: 'social-locura-door',
+    price: 20,
+    cta: 'Buy ticket',
+    lineup: [
+      { time: '4 PM', title: 'Presocial class', who: 'Albina & Isaac' },
+      { time: '4–9 PM', title: 'Social dancing' },
     ],
   },
 ];

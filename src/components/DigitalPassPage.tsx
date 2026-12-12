@@ -54,17 +54,17 @@ function bookingToTicketData(b: RawBooking): TicketData {
       { time: '9:00 PM', title: 'Event Ends', description: '' },
     ];
   } else if (isInvasion) {
-    date = 'Friday, December 11, 2026';
+    date = 'Friday, December 18, 2026';
     time = '8:00 PM – 1:00 AM EDT';
     doorsOpen = '8:00 PM';
-    dj = 'DJ JR';
+    dj = 'DJ Mambo Tribe';
     subtitle = 'Class & Late Night Social';
     category = 'Social';
     passColorTheme = 'vibrant';
     curriculum = undefined;
     schedule = [
       { time: '8:00 PM', title: 'Class with Albina & Isaac', description: '' },
-      { time: '9:00 PM', title: 'Social Dancing Begins', description: 'Music by DJ JR.' },
+      { time: '9:00 PM', title: 'Social Dancing Begins', description: 'Music by DJ Mambo Tribe.' },
       { time: '1:00 AM', title: 'Event Ends', description: '' },
     ];
   } else if (isX1) {
@@ -127,7 +127,7 @@ function bookingToTicketData(b: RawBooking): TicketData {
   const perks = isLocura
     ? ['4 PM presocial class with Albina & Isaac', 'Full night of social dancing, 4–9 PM', 'Music by DJ JR', 'Dress code: burgundy, black, elegant attire — masks welcome']
     : isInvasion
-    ? ['8–9 PM class with Albina & Isaac', 'Social dancing 9 PM–1 AM', 'Music by DJ JR']
+    ? ['8–9 PM class with Albina & Isaac', 'Social dancing 9 PM–1 AM', 'Music by DJ Mambo Tribe']
     : isBootCamp
     ? ['2 hours of technique, musicality & partnerwork', 'Taught by Albina & Isaac', 'Same day as Bachata Locura']
     : isLabNight

@@ -84,9 +84,9 @@ export function occurrenceForPassName(passName: string | null | undefined): Even
   if (/Lab Night/i.test(name)) {
     return nextLabNightOccurrence();
   }
-  // Friday, December 11, 2026 — 8:00 PM to 1:00 AM the next day.
+  // Friday, December 18, 2026 — 8:00 PM to 1:00 AM the next day.
   if (/Invasion/i.test(name)) {
-    return { startsAt: new Date(2026, 11, 11, 20, 0, 0), endsAt: new Date(2026, 11, 12, 1, 0, 0) };
+    return { startsAt: new Date(2026, 11, 18, 20, 0, 0), endsAt: new Date(2026, 11, 19, 1, 0, 0) };
   }
 
   // Tiers, drop-ins, X1 — no single date.

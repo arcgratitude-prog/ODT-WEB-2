@@ -19,10 +19,10 @@ function resolveEventDateRange(ticket: TicketData): { start: Date; end: Date } |
   }
 
   if (eventLower.includes('invasion')) {
-    // Friday, December 11, 2026 — 8:00 PM to 1:00 AM. Update here
+    // Friday, December 18, 2026 — 8:00 PM to 1:00 AM. Update here
     // alongside BachataLocuraSocialSection.tsx if the date ever changes.
-    const start = new Date(2026, 11, 11, 20, 0, 0);
-    const end = new Date(2026, 11, 12, 1, 0, 0);
+    const start = new Date(2026, 11, 18, 20, 0, 0);
+    const end = new Date(2026, 11, 19, 1, 0, 0);
     return { start, end };
   }
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, User, CalendarDays, Star, Gift, Ticket, MessageCircle, Instagram, ArrowUpRight } from 'lucide-react';
+import { Menu, X, User, CalendarDays, Star, Gift, Ticket, Instagram, ArrowUpRight } from 'lucide-react';
 import { STUDIO_INFO } from '../../data/danceData';
 import type { SitePage } from './EntryGate';
 
@@ -46,7 +46,7 @@ export const GlassHeader: React.FC<GlassHeaderProps> = ({
       <header className="fixed top-0 inset-x-0 z-50 px-3 pt-[max(env(safe-area-inset-top),0.6rem)]">
         <nav className="odt-glass-strong max-w-3xl mx-auto h-14 rounded-full pl-4 pr-1.5 flex items-center justify-between gap-2">
           <button onClick={onLogoClick} className="font-anton text-2xl tracking-wide text-white shrink-0" aria-label="Official Dance Theory home">
-            ODT<span className="text-[#ff5a2a]">.</span>
+            ODT<span className="text-[#ff2e93]">.</span>
           </button>
 
           {/* Social / Class switch */}
@@ -115,30 +115,20 @@ export const GlassHeader: React.FC<GlassHeaderProps> = ({
                   className="w-full flex items-center justify-between px-4 py-4 rounded-2xl hover:bg-white/5 text-left"
                 >
                   <span className="flex items-center gap-3 text-white font-semibold">
-                    <m.icon className="w-5 h-5 text-[#ff6a3d]" />
+                    <m.icon className="w-5 h-5 text-[#2ee8ff]" />
                     {m.label}
                   </span>
                   <ArrowUpRight className="w-4 h-4 text-white/40" />
                 </button>
               ))}
-              <div className="grid grid-cols-2 gap-2 p-2 pt-3 mt-1 border-t border-white/10">
-                <a
-                  href={STUDIO_INFO.whatsappLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 py-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-sm font-semibold"
-                >
-                  <MessageCircle className="w-4 h-4" /> WhatsApp
-                </a>
-                <a
-                  href={STUDIO_INFO.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 py-3 rounded-2xl bg-white/5 border border-white/15 text-white text-sm font-semibold"
-                >
-                  <Instagram className="w-4 h-4" /> Instagram
-                </a>
-              </div>
+              <a
+                href={STUDIO_INFO.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mx-2 mt-1 mb-2 flex items-center justify-center gap-2 py-3 rounded-2xl bg-white/5 border border-white/15 text-white text-sm font-semibold"
+              >
+                <Instagram className="w-4 h-4" /> Instagram
+              </a>
             </motion.div>
           </motion.div>
         )}

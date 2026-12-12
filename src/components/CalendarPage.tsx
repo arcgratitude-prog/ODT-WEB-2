@@ -55,6 +55,21 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onOpenBooking, onNav
       isFeatured: true
     });
 
+    // Bachata Invasion — Friday, December 18, 2026
+    events.push({
+      id: 'invasion-dec18',
+      title: 'Bachata Invasion @ Dance Factory Tampa',
+      date: new Date(2026, 11, 18),
+      timeStr: '8:00 PM – 1:00 AM',
+      category: 'social',
+      location: 'Dance Factory Tampa (334 Westshore Plaza, Unit A10, Tampa, FL)',
+      passTypeId: 'social-invasion-10',
+      description: '8 PM class with Albina & Isaac, then social dancing 9 PM–1 AM with DJ Mambo Tribe.',
+      badge: '★ SOCIAL',
+      color: 'from-fuchsia-500 to-purple-700 text-white',
+      isFeatured: true
+    });
+
     // 1b. Bachata Battle Boot Camp — same day, before Bachata Locura
     events.push({
       id: 'bootcamp-nov22',

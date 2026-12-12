@@ -42,7 +42,7 @@ const getEventDateLabel = (passName: string): string => {
   if (/Locura/i.test(passName)) return 'Sunday, November 22nd (4:00 PM - 9:00 PM)';
   if (/Boot Camp/i.test(passName)) return 'Sunday, November 22nd (1:30 PM - 3:30 PM)';
   if (/Lab Night/i.test(passName)) return 'Every 3rd Friday of the Month (7:00 PM - 10:30 PM)';
-  if (/Invasion/i.test(passName)) return 'Friday, December 11th (8:00 PM - 1:00 AM)';
+  if (/Invasion/i.test(passName)) return 'Friday, December 18th (8:00 PM - 1:00 AM)';
   if (/Private Lesson/i.test(passName)) return 'Wednesday, 7:00 PM - 8:00 PM (Your Slot Is Listed Below)';
   if (/X1/i.test(passName)) return 'Private Session — Scheduled Directly With Albina & Antonio';
   // Weekly Tiers and class drop-ins: recurring, not a single calendar date.
@@ -401,7 +401,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
   };
 
   const step = generatedPass ? 3 : isPaidPass && contactConfirmed ? 2 : 1;
-  const inputCls = 'w-full h-14 px-4 rounded-2xl bg-white/[0.06] border border-white/12 text-white text-base placeholder:text-white/30 focus:outline-none focus:border-[#ff5a2a] transition-colors';
+  const inputCls = 'w-full h-14 px-4 rounded-2xl bg-white/[0.06] border border-white/12 text-white text-base placeholder:text-white/30 focus:outline-none focus:border-[#ff2e93] transition-colors';
   const labelCls = 'block text-xs text-white/60 mb-1.5';
 
   const contactFields = (
@@ -435,7 +435,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
           <div className="mt-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-1.5">
               {[1, 2, 3].map((n) => (
-                <span key={n} className={`h-1.5 rounded-full transition-all ${n <= step ? 'w-7 bg-[#ff5a2a]' : 'w-3 bg-white/20'}`} />
+                <span key={n} className={`h-1.5 rounded-full transition-all ${n <= step ? 'w-7 bg-[#ff2e93]' : 'w-3 bg-white/20'}`} />
               ))}
               <span className="ml-2 text-xs text-white/55">
                 {step === 1 ? 'Your info' : step === 2 ? 'Payment' : 'Done'}
@@ -451,7 +451,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
         {!generatedPass ? (
           <div className="space-y-5">
             {/* What you're buying */}
-            <div className="rounded-3xl p-5 bg-gradient-to-br from-[#ff5a2a]/20 via-[#e5262b]/10 to-transparent border border-[#ff5a2a]/30">
+            <div className="rounded-3xl p-5 bg-gradient-to-br from-[#ff2e93]/20 via-[#e5262b]/10 to-transparent border border-[#ff2e93]/30">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h3 className="font-anton uppercase text-3xl text-white leading-none">
@@ -556,7 +556,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
                                 setConfirmedTaxDollars(null);
                                 setDiscountDeniedReason(null);
                               }}
-                              className="w-5 h-5 rounded accent-[#ff5a2a]"
+                              className="w-5 h-5 rounded accent-[#ff2e93]"
                             />
                             <span className="text-sm text-white">I'm a tier member, use my 20% off</span>
                           </label>

@@ -241,12 +241,12 @@ export default function App() {
   const sitePage: SitePage | null = currentPage === 'home' ? 'class' : currentPage === 'social' ? 'social' : null;
 
   return (
-    <div className="min-h-screen bg-[#070606] text-slate-100 relative selection:bg-red-600 selection:text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[#070606] text-slate-100 relative selection:bg-pink-600 selection:text-white overflow-x-hidden">
 
       {/* Background atmosphere */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[30%] left-[-20%] w-[70%] h-[50%] rounded-full bg-red-900/20 blur-[120px]"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-orange-700/10 blur-[130px]"></div>
+        <div className="absolute top-[30%] left-[-20%] w-[70%] h-[50%] rounded-full bg-fuchsia-900/20 blur-[120px]"></div>
+        <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-cyan-700/10 blur-[130px]"></div>
       </div>
 
       <LayoutGroup>

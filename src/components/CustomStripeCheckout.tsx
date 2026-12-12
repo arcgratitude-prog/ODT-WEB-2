@@ -72,30 +72,30 @@ const ACCENT_CLASSES: Record<CheckoutTheme, {
   spinnerText: string;
 }> = {
   red:   {
-    selectedBorder: 'border-[#ff5a2a]',
-    checkIcon: 'text-[#ff6a3d]',
+    selectedBorder: 'border-[#ff2e93]',
+    checkIcon: 'text-[#2ee8ff]',
     payButtonBorder: 'border-transparent',
     payButtonBg: 'odt-cta odt-sheen',
     payButtonText: 'text-white',
-    spinner: 'text-[#ff6a3d]',
+    spinner: 'text-[#2ee8ff]',
     spinnerText: 'text-white/80',
   },
   fuchsia:   {
-    selectedBorder: 'border-[#ff5a2a]',
-    checkIcon: 'text-[#ff6a3d]',
+    selectedBorder: 'border-[#ff2e93]',
+    checkIcon: 'text-[#2ee8ff]',
     payButtonBorder: 'border-transparent',
     payButtonBg: 'odt-cta odt-sheen',
     payButtonText: 'text-white',
-    spinner: 'text-[#ff6a3d]',
+    spinner: 'text-[#2ee8ff]',
     spinnerText: 'text-white/80',
   },
   silver:   {
-    selectedBorder: 'border-[#ff5a2a]',
-    checkIcon: 'text-[#ff6a3d]',
+    selectedBorder: 'border-[#ff2e93]',
+    checkIcon: 'text-[#2ee8ff]',
     payButtonBorder: 'border-transparent',
     payButtonBg: 'odt-cta odt-sheen',
     payButtonText: 'text-white',
-    spinner: 'text-[#ff6a3d]',
+    spinner: 'text-[#2ee8ff]',
     spinnerText: 'text-white/80',
   },
 };
@@ -113,7 +113,7 @@ const MethodRow: React.FC<{
     onClick={onSelect}
     className={`relative w-full text-left px-4 h-14 rounded-2xl transition-all duration-200 flex items-center justify-between ${
       isSelected
-        ? `bg-[#ff5a2a]/10 border ${accent.selectedBorder}`
+        ? `bg-[#ff2e93]/10 border ${accent.selectedBorder}`
         : 'bg-white/[0.04] border border-white/12'
     }`}
   >

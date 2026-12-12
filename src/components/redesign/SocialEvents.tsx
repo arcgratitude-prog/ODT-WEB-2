@@ -1,22 +1,23 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, Lock, MapPin, Navigation, Copy, Check, X, Maximize2, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, Lock, MapPin, Navigation, Copy, Check, X, ChevronLeft, ChevronRight, Hand, Clock, Plus } from 'lucide-react';
 import { SOCIAL_EVENTS, SocialEvent } from '../../data/socialEvents';
 import { STUDIO_INFO } from '../../data/danceData';
+import wallImg from '../../assets/images/urban/graffiti-alley.jpg';
 
 interface SocialEventsProps {
   initialId?: SocialEvent['id'];
   onOpenBooking: (passTypeId?: string, quantity?: number) => void;
 }
 
-const ease = [0.16, 1, 0.3, 1] as const;
-
+// The whole Social page in one screen: swipe the flyers, tap one, and a
+// sheet slides up with everything about that party plus one big Buy
+// button that goes straight to checkout.
 export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBooking }) => {
   const firstOpen = SOCIAL_EVENTS.find((e) => e.open) ?? SOCIAL_EVENTS[0];
   const initial = SOCIAL_EVENTS.find((e) => e.id === initialId) ?? firstOpen;
   const [activeId, setActiveId] = useState<SocialEvent['id']>(initial.id);
-  const [flyerOpen, setFlyerOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const ev = SOCIAL_EVENTS.find((e) => e.id === activeId) ?? firstOpen;
   const activeIdx = Math.max(0, SOCIAL_EVENTS.findIndex((e) => e.id === activeId));
   const rotate = (dir: 1 | -1) => {
@@ -24,53 +25,32 @@ export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBoo
     setActiveId(SOCIAL_EVENTS[(activeIdx + dir + n) % n].id);
   };
 
-  // Floating ticket bar: shows while the event is on screen but its main
-  // ticket button isn't.
-  const sectionRef = useRef<HTMLElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
-  const [showBar, setShowBar] = useState(false);
+  // Event deep links (/invasion etc.) open the details straight away.
   useEffect(() => {
-    let frame = 0;
-    const check = () => {
-      frame = 0;
-      const s = sectionRef.current?.getBoundingClientRect();
-      const c = ctaRef.current?.getBoundingClientRect();
-      const h = window.innerHeight;
-      const sectionOn = s ? s.top < h * 0.6 && s.bottom > h * 0.8 : false;
-      const ctaPassed = c ? c.bottom < 0 : false;
-      setShowBar(sectionOn && ctaPassed);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(check);
-    };
-    check();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [activeId]);
+    if (initialId) setSheetOpen(true);
+  }, [initialId]);
 
-  const copyAddress = async () => {
-    try {
-      await navigator.clipboard.writeText(STUDIO_INFO.fullAddress);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard blocked */
-    }
+  const buy = (passId: string) => {
+    setSheetOpen(false);
+    onOpenBooking(passId);
   };
 
   return (
-    <section ref={sectionRef} id="social" className="px-5 py-14 max-w-5xl mx-auto scroll-mt-20">
-      <p className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#ff6a3d]">On the calendar</p>
-      <h2 className="mt-2 font-anton uppercase text-6xl text-[#f5efe8]">
-        Pick <span className="text-outline">your night</span>
-      </h2>
+    <section id="social" className="relative min-h-[100svh] overflow-hidden pt-24 pb-10">
+      <img src={wallImg} alt="" className="absolute inset-0 w-full h-full object-cover opacity-45" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#070606]/80 via-[#070606]/55 to-[#070606]" />
 
-      {/* 3D carousel: one event in front, the others behind. Swipe, tap a
-          side card, or use the arrows to rotate. */}
-      <div className="relative mt-8 h-[370px] sm:h-[420px] [perspective:1200px]">
+      <div className="relative px-5 max-w-5xl mx-auto">
+        <h1 className="font-anton uppercase text-[15vw] sm:text-8xl text-[#f5efe8] leading-[0.9] graffiti-glow">
+          Pick a <span className="text-[#ff2e93]">party</span>
+        </h1>
+        <p className="mt-3 text-base text-white/80 flex items-center gap-2">
+          <Hand className="w-5 h-5 text-[#2ee8ff] shrink-0" /> Swipe the flyers. Tap one for tickets.
+        </p>
+      </div>
+
+      {/* 3D carousel */}
+      <div className="relative mt-6 h-[370px] sm:h-[420px] [perspective:1200px]">
         <motion.div
           className="absolute inset-0 touch-pan-y"
           drag="x"
@@ -91,197 +71,170 @@ export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBoo
               <motion.button
                 key={e.id}
                 type="button"
-                onClick={() => (isFront ? setFlyerOpen(true) : setActiveId(e.id))}
-                aria-label={isFront ? `View the ${e.name} flyer` : `Show ${e.name}`}
-                className="absolute left-1/2 top-0 w-[72%] sm:w-[320px] aspect-[4/5] -ml-[36%] sm:-ml-[160px] rounded-[28px] overflow-hidden text-left ring-1 ring-white/15 [transform-style:preserve-3d]"
+                onClick={() => (isFront ? setSheetOpen(true) : setActiveId(e.id))}
+                aria-label={isFront ? `Open ${e.name}` : `Show ${e.name}`}
+                className="absolute left-1/2 top-0 w-[72%] sm:w-[320px] aspect-[4/5] -ml-[36%] sm:-ml-[160px] rounded-[28px] overflow-hidden text-left ring-1 ring-white/15"
                 animate={{
                   x: `${off * 50}%`,
                   scale: isFront ? 1 : 0.8,
                   rotateY: off * -28,
-                  z: isFront ? 0 : -120,
-                  opacity: hidden ? 0 : isFront ? 1 : 0.55,
+                  opacity: hidden ? 0 : isFront ? 1 : 0.5,
                   zIndex: isFront ? 3 : hidden ? 0 : 2,
                 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-                style={{ boxShadow: isFront ? '0 30px 70px -20px rgba(255,90,42,0.55)' : '0 20px 50px -20px rgba(0,0,0,0.9)' }}
+                style={{ boxShadow: isFront ? '0 30px 70px -20px rgba(255,46,147,0.6)' : '0 20px 50px -20px rgba(0,0,0,0.9)' }}
               >
                 <img src={e.flyer} alt="" draggable={false} className={`absolute inset-0 w-full h-full object-cover ${e.open ? '' : 'grayscale'}`} />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
-                <span className="absolute top-3 left-3 odt-glass rounded-xl px-2.5 py-1.5 text-center leading-none">
-                  <span className="block font-anton text-xs text-[#ff6a3d] tracking-wider">{e.month}</span>
-                  <span className="block font-anton text-2xl text-white">{e.day}</span>
-                </span>
+                {!e.open && <div className="absolute inset-0 bg-black/45" />}
                 {isFront && (
-                  <span className="absolute top-3 right-3 odt-glass rounded-full w-9 h-9 flex items-center justify-center">
-                    <Maximize2 className="w-4 h-4 text-white" />
+                  <span className="absolute bottom-3 inset-x-3 rounded-2xl bg-black/70 backdrop-blur-md px-4 py-3 flex items-center justify-between gap-2">
+                    <span className="min-w-0">
+                      <span className="block font-anton uppercase text-xl text-white leading-none truncate">{e.name}</span>
+                      <span className="block text-xs text-white/70 mt-1 truncate">{e.dateLine}</span>
+                    </span>
+                    <span className={`shrink-0 text-xs font-bold uppercase ${e.open ? 'text-[#2ee8ff]' : 'text-white/60'}`}>
+                      {e.open ? 'Tap me' : (<span className="flex items-center gap-1"><Lock className="w-3 h-3" />{e.closedLabel ?? 'Soon'}</span>)}
+                    </span>
                   </span>
                 )}
-                <span className="absolute bottom-0 inset-x-0 p-4">
-                  <span className="block font-anton uppercase text-3xl text-white leading-none">{e.name}</span>
-                  <span className="mt-2 flex items-center gap-1 text-[10px] font-mono uppercase tracking-widest text-white/75">
-                    {e.open ? `Tickets $${e.price}` : (<><Lock className="w-3 h-3" /> Coming soon</>)}
-                  </span>
-                </span>
               </motion.button>
             );
           })}
         </motion.div>
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-4">
-        <button onClick={() => rotate(-1)} aria-label="Previous event" className="w-12 h-12 rounded-full odt-glass flex items-center justify-center text-white">
+      <div className="relative mt-4 flex items-center justify-center gap-4">
+        <button onClick={() => rotate(-1)} aria-label="Previous party" className="w-12 h-12 rounded-full odt-glass flex items-center justify-center text-white">
           <ChevronLeft className="w-5 h-5" />
         </button>
         <div className="flex gap-1.5">
           {SOCIAL_EVENTS.map((e) => (
-            <span key={e.id} className={`h-1.5 rounded-full transition-all ${e.id === activeId ? 'w-6 bg-[#ff5a2a]' : 'w-1.5 bg-white/30'}`} />
+            <span key={e.id} className={`h-1.5 rounded-full transition-all ${e.id === activeId ? 'w-6 bg-[#ff2e93]' : 'w-1.5 bg-white/30'}`} />
           ))}
         </div>
-        <button onClick={() => rotate(1)} aria-label="Next event" className="w-12 h-12 rounded-full odt-glass flex items-center justify-center text-white">
+        <button onClick={() => rotate(1)} aria-label="Next party" className="w-12 h-12 rounded-full odt-glass flex items-center justify-center text-white">
           <ChevronRight className="w-5 h-5" />
         </button>
       </div>
 
-      {/* Selected event */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={ev.id}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.45, ease }}
-          className="mt-8 max-w-xl mx-auto"
-        >
-          <div>
-            <p className="text-[11px] font-mono uppercase tracking-[0.25em] text-white/60">{ev.tagline}</p>
-            <h3 className="mt-2 font-anton uppercase text-6xl sm:text-7xl text-[#f5efe8] leading-[0.9]">{ev.name}</h3>
-            <p className="mt-3 text-base text-white/85">{ev.dateLine}</p>
-            <p className="mt-1 text-sm text-white/60 flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#ff6a3d]" /> {STUDIO_INFO.mallName}, Tampa
-            </p>
+      {/* One obvious button under the carousel */}
+      <div className="relative mt-6 px-5 max-w-md mx-auto">
+        {ev.open ? (
+          <button onClick={() => buy(ev.passId)} className="w-full odt-cta odt-sheen rounded-3xl h-16 px-6 flex items-center justify-between text-white">
+            <span className="text-left">
+              <span className="block font-anton uppercase text-2xl leading-none">Buy ticket</span>
+              <span className="block text-xs text-white/85 mt-1">{ev.name} · {ev.dateLine.split('·')[0].trim()}</span>
+            </span>
+            <span className="flex items-center gap-2 font-anton text-3xl">${ev.price} <ArrowRight className="w-5 h-5" /></span>
+          </button>
+        ) : (
+          <div className="w-full rounded-3xl h-16 px-6 flex items-center justify-center border border-white/15 text-white/60 font-semibold">
+            {ev.name}: {ev.closedLabel ?? 'coming soon'}
+          </div>
+        )}
+        <button onClick={() => setSheetOpen(true)} className="mt-3 w-full text-sm text-white/70 underline underline-offset-4">
+          See party details
+        </button>
+      </div>
 
-            {/* Ticket */}
-            <div ref={ctaRef} className="mt-6 odt-glass rounded-3xl p-2">
-              <button
-                onClick={() => ev.open && onOpenBooking(ev.passId)}
-                disabled={!ev.open}
-                className="w-full odt-cta odt-sheen rounded-[20px] h-16 px-5 flex items-center justify-between text-white disabled:opacity-40"
-              >
-                <span className="font-anton uppercase text-2xl tracking-wide">{ev.open ? ev.cta : 'Coming soon'}</span>
-                <span className="flex items-center gap-3">
-                  <span className="font-anton text-3xl">${ev.price}</span>
-                  <ArrowRight className="w-5 h-5" />
-                </span>
-              </button>
-              {ev.priceNote && <p className="px-3 pt-2.5 pb-1 text-xs text-white/60">{ev.priceNote}</p>}
-            </div>
+      <EventSheet ev={ev} open={sheetOpen} onClose={() => setSheetOpen(false)} onBuy={buy} />
+    </section>
+  );
+};
 
-            {/* Lineup */}
-            <div className="mt-6">
-              <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-white/50 mb-2">The night</p>
-              <div className="divide-y divide-white/10 border-y border-white/10">
-                {ev.lineup.map((l) => (
-                  <div key={l.title} className="flex items-baseline gap-4 py-3.5">
-                    <span className="font-anton text-xl text-[#ff6a3d] w-24 shrink-0">{l.time}</span>
-                    <span className="min-w-0">
-                      <span className="block text-white font-semibold">{l.title}</span>
-                      {l.who && <span className="block text-sm text-white/60">{l.who}</span>}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+const EventSheet: React.FC<{ ev: SocialEvent; open: boolean; onClose: () => void; onBuy: (passId: string) => void }> = ({ ev, open, onClose, onBuy }) => {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(STUDIO_INFO.fullAddress);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard blocked */
+    }
+  };
 
-            {/* Add-on */}
-            {ev.addOn && (
-              <div className="mt-6 odt-glass rounded-3xl p-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#ff6a3d]">Level up first</p>
-                    <h4 className="mt-1 font-anton uppercase text-3xl text-white leading-none">{ev.addOn.title}</h4>
-                    <p className="mt-2 text-sm text-white/65">{ev.addOn.detail}</p>
-                  </div>
-                  <span className="font-anton text-3xl text-white shrink-0">${ev.addOn.price}</span>
-                </div>
-                <button
-                  onClick={() => ev.open && ev.addOn && onOpenBooking(ev.addOn.passId)}
-                  disabled={!ev.open}
-                  className="mt-4 w-full h-12 rounded-2xl bg-white/10 border border-white/20 text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-40"
-                >
-                  <Plus className="w-4 h-4" /> {ev.addOn.cta}
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: 'spring', stiffness: 300, damping: 34 }}
+            className="relative w-full sm:max-w-md max-h-[94svh] flex flex-col odt-glass-strong rounded-t-[32px] sm:rounded-[32px] overflow-hidden"
+          >
+            <div className="overflow-y-auto overscroll-contain">
+              <div className="relative">
+                <img src={ev.flyer} alt={`${ev.name} flyer`} className="w-full h-auto block" />
+                <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 w-11 h-11 rounded-full bg-black/60 backdrop-blur flex items-center justify-center text-white">
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-            )}
 
-            {/* Directions */}
-            <div className="mt-6 grid grid-cols-2 gap-2">
-              <a
-                href={STUDIO_INFO.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-12 rounded-2xl odt-glass flex items-center justify-center gap-2 text-sm font-semibold text-white"
-              >
-                <Navigation className="w-4 h-4 text-[#ff6a3d]" /> Directions
-              </a>
-              <button onClick={copyAddress} className="h-12 rounded-2xl odt-glass flex items-center justify-center gap-2 text-sm font-semibold text-white">
-                {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-[#ff6a3d]" />}
-                {copied ? 'Copied' : 'Copy address'}
-              </button>
+              <div className="px-5 pt-5 pb-6">
+                <h2 className="font-anton uppercase text-5xl text-[#f5efe8] leading-[0.9]">{ev.name}</h2>
+                <div className="mt-4 space-y-2 text-base text-white/85">
+                  <p className="flex items-center gap-3"><Clock className="w-5 h-5 text-[#2ee8ff] shrink-0" /> {ev.dateLine}</p>
+                  <p className="flex items-center gap-3"><MapPin className="w-5 h-5 text-[#2ee8ff] shrink-0" /> {STUDIO_INFO.name}, {STUDIO_INFO.mallName}</p>
+                </div>
+
+                <div className="mt-5 divide-y divide-white/10 border-y border-white/10">
+                  {ev.lineup.map((l) => (
+                    <div key={l.title} className="flex items-baseline gap-4 py-3">
+                      <span className="font-anton text-xl text-[#ff2e93] w-24 shrink-0">{l.time}</span>
+                      <span className="min-w-0">
+                        <span className="block text-white font-semibold">{l.title}</span>
+                        {l.who && <span className="block text-sm text-white/60">{l.who}</span>}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {ev.priceNote && <p className="mt-4 text-sm text-white/60">{ev.priceNote}</p>}
+
+                {ev.addOn && ev.open && (
+                  <button onClick={() => onBuy(ev.addOn!.passId)} className="mt-4 w-full rounded-2xl border border-white/15 p-4 flex items-center justify-between gap-3 text-left">
+                    <span className="min-w-0">
+                      <span className="block text-white font-semibold">{ev.addOn.title}</span>
+                      <span className="block text-xs text-white/55 mt-0.5">{ev.addOn.detail}</span>
+                    </span>
+                    <span className="flex items-center gap-1 text-white font-anton text-2xl shrink-0"><Plus className="w-4 h-4" />${ev.addOn.price}</span>
+                  </button>
+                )}
+
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <a href={STUDIO_INFO.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="h-12 rounded-2xl bg-white/[0.08] border border-white/15 flex items-center justify-center gap-2 text-sm font-semibold text-white">
+                    <Navigation className="w-4 h-4 text-[#2ee8ff]" /> Directions
+                  </a>
+                  <button onClick={copy} className="h-12 rounded-2xl bg-white/[0.08] border border-white/15 flex items-center justify-center gap-2 text-sm font-semibold text-white">
+                    {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-[#2ee8ff]" />}
+                    {copied ? 'Copied' : 'Copy address'}
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
+
+            {/* Always-visible buy button */}
+            <div className="shrink-0 border-t border-white/10 bg-[#0e0c0c] px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.9rem)]">
+              {ev.open ? (
+                <button onClick={() => onBuy(ev.passId)} className="w-full h-16 rounded-2xl odt-cta odt-sheen text-white flex items-center justify-between px-5">
+                  <span className="font-anton uppercase text-2xl">{ev.cta}</span>
+                  <span className="flex items-center gap-2 font-anton text-3xl">${ev.price} <ArrowRight className="w-5 h-5" /></span>
+                </button>
+              ) : (
+                <div className="w-full h-16 rounded-2xl border border-white/15 text-white/60 font-semibold flex items-center justify-center gap-2">
+                  <Lock className="w-4 h-4" /> {ev.closedLabel ?? 'Coming soon'}
+                </div>
+              )}
+            </div>
+          </motion.div>
         </motion.div>
-      </AnimatePresence>
-
-      {/* Full-screen flyer */}
-      <AnimatePresence>
-        {flyerOpen && (
-          <motion.div
-            className="fixed inset-0 z-[70] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setFlyerOpen(false)}
-          >
-            <motion.img
-              src={ev.flyer}
-              alt={`${ev.name} flyer`}
-              className="max-h-[85svh] w-auto rounded-2xl"
-              initial={{ scale: 0.92 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.92 }}
-            />
-            <button className="absolute top-[max(env(safe-area-inset-top),1rem)] right-4 w-11 h-11 rounded-full odt-glass flex items-center justify-center" aria-label="Close flyer">
-              <X className="w-5 h-5 text-white" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Floating ticket bar */}
-      <AnimatePresence>
-        {showBar && ev.open && (
-          <motion.div
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 100, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className="fixed bottom-0 inset-x-0 z-40 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
-          >
-            <button
-              onClick={() => onOpenBooking(ev.passId)}
-              className="w-full max-w-xl mx-auto odt-glass-strong rounded-full h-16 pl-5 pr-2 flex items-center justify-between gap-3"
-            >
-              <span className="min-w-0 text-left">
-                <span className="block font-anton uppercase text-xl text-white leading-none truncate">{ev.name}</span>
-                <span className="block text-[11px] text-white/60 truncate mt-1">{ev.dateLine}</span>
-              </span>
-              <span className="odt-cta rounded-full h-12 px-5 flex items-center gap-2 text-white font-bold uppercase text-sm shrink-0">
-                {ev.cta} · ${ev.price}
-              </span>
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </section>
+      )}
+    </AnimatePresence>
   );
 };

@@ -71,7 +71,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({ onBack }) => {
 
           <section className="space-y-2">
             <h2 className="text-white font-bold text-base">Contact us</h2>
-            <p>Questions about your data? Reach out via our <a href={STUDIO_INFO.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-red-400 hover:underline">Instagram</a> or our WhatsApp group linked in the footer.</p>
+            <p>Questions about your data? Reach out via our <a href={STUDIO_INFO.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-red-400 hover:underline">Instagram</a>.</p>
           </section>
         </div>
       ) : (
@@ -96,7 +96,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({ onBack }) => {
 
           <section className="space-y-2">
             <h2 className="text-white font-bold text-base">How to request something</h2>
-            <p>Message us directly via Instagram or our WhatsApp group (both linked in the footer) with your order details, and we'll get back to you as quickly as we can.</p>
+            <p>Message us directly via Instagram (linked in the footer) with your order details, and we'll get back to you as quickly as we can.</p>
           </section>
         </div>
       )}

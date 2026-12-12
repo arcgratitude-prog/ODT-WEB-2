@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Navigation, Copy, Check, Car, DoorOpen, Plus, Instagram, MessageCircle } from 'lucide-react';
+import { Navigation, Copy, Check, Car, DoorOpen, Plus, Instagram } from 'lucide-react';
 import { STUDIO_INFO, FAQ_DATA } from '../../data/danceData';
 
 const fadeUp = {
@@ -24,7 +24,7 @@ export const VisitSection: React.FC = () => {
 
   return (
     <section id="location" className="px-5 py-16 max-w-5xl mx-auto">
-      <motion.p {...fadeUp} className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#ff6a3d]">Find us</motion.p>
+      <motion.p {...fadeUp} className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#2ee8ff]">Find us</motion.p>
       <motion.h2 {...fadeUp} className="mt-2 font-anton uppercase text-6xl text-[#f5efe8]">
         {STUDIO_INFO.name}
       </motion.h2>
@@ -36,11 +36,11 @@ export const VisitSection: React.FC = () => {
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <div className="flex gap-3">
-            <Car className="w-5 h-5 text-[#ff6a3d] shrink-0 mt-0.5" />
+            <Car className="w-5 h-5 text-[#2ee8ff] shrink-0 mt-0.5" />
             <p className="text-sm text-white/75"><span className="text-white font-semibold">Free parking.</span> {STUDIO_INFO.parkingInfo}</p>
           </div>
           <div className="flex gap-3">
-            <DoorOpen className="w-5 h-5 text-[#ff6a3d] shrink-0 mt-0.5" />
+            <DoorOpen className="w-5 h-5 text-[#2ee8ff] shrink-0 mt-0.5" />
             <p className="text-sm text-white/75"><span className="text-white font-semibold">Getting in.</span> Use the main mall wing facing Westshore Plaza and look for suite A10.</p>
           </div>
         </div>
@@ -78,7 +78,7 @@ export const FaqSection: React.FC = () => {
             <div key={f.question} className="border-b border-white/10">
               <button onClick={() => setOpen(isOpen ? null : i)} className="w-full flex items-center justify-between gap-4 py-5 text-left">
                 <span className="text-white font-semibold text-base">{f.question}</span>
-                <Plus className={`w-5 h-5 text-[#ff6a3d] shrink-0 transition-transform ${isOpen ? 'rotate-45' : ''}`} />
+                <Plus className={`w-5 h-5 text-[#2ee8ff] shrink-0 transition-transform ${isOpen ? 'rotate-45' : ''}`} />
               </button>
               <AnimatePresence initial={false}>
                 {isOpen && (
@@ -117,14 +117,6 @@ export const SiteFooter: React.FC<{ onOpenPolicy: () => void }> = ({ onOpenPolic
             className="h-12 px-5 rounded-full odt-glass flex items-center gap-2 text-sm font-semibold text-white"
           >
             <Instagram className="w-4 h-4" /> {STUDIO_INFO.instagram}
-          </a>
-          <a
-            href={STUDIO_INFO.whatsappLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="h-12 px-5 rounded-full odt-glass flex items-center gap-2 text-sm font-semibold text-white"
-          >
-            <MessageCircle className="w-4 h-4 text-emerald-300" /> WhatsApp
           </a>
         </div>
       </div>

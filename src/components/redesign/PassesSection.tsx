@@ -54,8 +54,8 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
   ];
 
   return (
-    <section id="passes" className="px-5 py-16 max-w-5xl mx-auto scroll-mt-20">
-      <p className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#ff6a3d]">Book & pay here</p>
+    <section id="passes" className="graffiti-bg px-5 py-16 max-w-5xl mx-auto scroll-mt-20">
+      <p className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#2ee8ff]">Book & pay here</p>
       <h2 className="mt-2 font-anton uppercase text-6xl sm:text-7xl text-[#f5efe8]">
         Get on <span className="text-outline">the floor</span>
       </h2>
@@ -90,7 +90,7 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
                   <button
                     key={p.id}
                     onClick={() => setDropInId(p.id)}
-                    className={`rounded-2xl p-4 text-left border transition-colors ${p.id === dropInId ? 'border-[#ff5a2a] bg-[#ff5a2a]/12' : 'border-white/12 bg-black/20'}`}
+                    className={`rounded-2xl p-4 text-left border transition-colors ${p.id === dropInId ? 'border-[#ff2e93] bg-[#ff2e93]/12' : 'border-white/12 bg-black/20'}`}
                   >
                     <span className="block font-anton text-4xl text-white">${p.price}</span>
                     <span className="block text-sm text-white/75 mt-1">{p.classesCount} class{p.classesCount > 1 ? 'es' : ''}</span>
@@ -108,14 +108,14 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
                     <button
                       key={c.id}
                       onClick={() => togglePick(c.id)}
-                      className={`w-full flex items-center gap-4 rounded-2xl p-4 border text-left transition-colors ${on ? 'border-[#ff5a2a] bg-[#ff5a2a]/12' : 'border-white/12 bg-black/20'}`}
+                      className={`w-full flex items-center gap-4 rounded-2xl p-4 border text-left transition-colors ${on ? 'border-[#ff2e93] bg-[#ff2e93]/12' : 'border-white/12 bg-black/20'}`}
                     >
-                      <span className="font-anton text-2xl text-[#ff6a3d] w-16 shrink-0 whitespace-nowrap">{shortTime(c.time)}</span>
+                      <span className="font-anton text-2xl text-[#2ee8ff] w-16 shrink-0 whitespace-nowrap">{shortTime(c.time)}</span>
                       <span className="flex-1 min-w-0">
                         <span className="block text-white font-semibold">{c.title}</span>
                         <span className="block text-xs text-white/55">{c.level}</span>
                       </span>
-                      <span className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${on ? 'bg-[#ff5a2a] border-[#ff5a2a]' : 'border-white/30'}`}>
+                      <span className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${on ? 'bg-[#ff2e93] border-[#ff2e93]' : 'border-white/30'}`}>
                         {on && <Check className="w-4 h-4 text-white" />}
                       </span>
                     </button>
@@ -139,7 +139,7 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
                   <div key={p.id} className="odt-glass rounded-3xl p-5 sm:p-6 flex flex-col">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#ff6a3d]">{p.name.split(':')[0]}</p>
+                        <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#2ee8ff]">{p.name.split(':')[0]}</p>
                         <h3 className="mt-1 font-anton uppercase text-3xl text-white leading-none">{p.name.split(':')[1]?.trim() ?? p.name}</h3>
                         {cls && <p className="mt-2 text-sm text-white/60">{cls.time} · {cls.level}</p>}
                       </div>
@@ -148,7 +148,7 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
                     <ul className="mt-4 space-y-2 flex-1">
                       {p.features.map((f) => (
                         <li key={f} className="flex gap-2 text-sm text-white/80">
-                          <Check className="w-4 h-4 text-[#ff6a3d] shrink-0 mt-0.5" /> {f}
+                          <Check className="w-4 h-4 text-[#2ee8ff] shrink-0 mt-0.5" /> {f}
                         </li>
                       ))}
                     </ul>
@@ -226,7 +226,7 @@ const PrivateSlots: React.FC<{ onPick: (label: string) => void }> = ({ onPick })
             <button
               key={d}
               onClick={() => setDate(d)}
-              className={`shrink-0 rounded-2xl px-4 py-2.5 text-center border ${on ? 'border-[#ff5a2a] bg-[#ff5a2a]/12' : 'border-white/12 bg-black/20'}`}
+              className={`shrink-0 rounded-2xl px-4 py-2.5 text-center border ${on ? 'border-[#ff2e93] bg-[#ff2e93]/12' : 'border-white/12 bg-black/20'}`}
             >
               <span className="block text-[10px] font-mono uppercase tracking-widest text-white/60">{chip.weekday}</span>
               <span className="block font-anton text-xl text-white">{chip.day}</span>
@@ -246,10 +246,10 @@ const PrivateSlots: React.FC<{ onPick: (label: string) => void }> = ({ onPick })
               disabled={off}
               onClick={() => onPick(label)}
               aria-label={`${slotTimeText(i)} PM${isBooked ? ', booked' : past ? ', passed' : ', $10'}`}
-              className={`rounded-2xl py-3 text-center border ${off ? 'border-white/5 bg-white/[0.02] text-white/25 cursor-not-allowed' : 'border-white/15 bg-black/25 text-white hover:border-[#ff5a2a]'}`}
+              className={`rounded-2xl py-3 text-center border ${off ? 'border-white/5 bg-white/[0.02] text-white/25 cursor-not-allowed' : 'border-white/15 bg-black/25 text-white hover:border-[#ff2e93]'}`}
             >
               <span className={`block font-anton text-xl ${off ? 'line-through' : ''}`}>{slotTimeText(i)}</span>
-              <span className={`block text-[10px] font-mono uppercase tracking-widest ${off ? '' : 'text-[#ff6a3d]'}`}>{isBooked ? 'Booked' : past ? 'Passed' : '$10'}</span>
+              <span className={`block text-[10px] font-mono uppercase tracking-widest ${off ? '' : 'text-[#2ee8ff]'}`}>{isBooked ? 'Booked' : past ? 'Passed' : '$10'}</span>
             </button>
           );
         })}
