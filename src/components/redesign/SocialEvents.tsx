@@ -116,6 +116,12 @@ export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBoo
           <ChevronRight className="w-5 h-5" />
         </button>
       </div>
+      <p className="relative mt-2 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/70">
+        <motion.span animate={{ x: [-6, 6, -6] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }} className="inline-flex">
+          <Hand className="w-4 h-4 text-[#2ee8ff]" />
+        </motion.span>
+        Swipe to choose event
+      </p>
 
       {/* One obvious button under the carousel */}
       <div className="relative mt-6 px-5 max-w-md mx-auto">
