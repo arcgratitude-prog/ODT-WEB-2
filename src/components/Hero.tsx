@@ -51,7 +51,7 @@ export const Hero: React.FC<HeroProps> = ({
   };
 
   return (
-    <section className="relative min-h-[90vh] pt-20 sm:pt-28 pb-12 sm:pb-16 px-3.5 sm:px-6 lg:px-8 flex flex-col justify-center overflow-hidden urban-brick-bg">
+    <section className="relative min-h-[90vh] pt-[7.75rem] sm:pt-36 md:pt-28 pb-12 sm:pb-16 px-3.5 sm:px-6 lg:px-8 flex flex-col justify-center overflow-hidden urban-brick-bg">
       
       {/* Background Studio Hero image with dark gradient mask & liquid glow blur */}
       <div className="absolute inset-0 z-0 opacity-25 mix-blend-luminosity pointer-events-none overflow-hidden">

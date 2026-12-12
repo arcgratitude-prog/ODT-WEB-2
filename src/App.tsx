@@ -221,7 +221,7 @@ export default function App() {
 
 
         {currentPage === 'social' ? (
-          <div className="pt-20 sm:pt-24 min-h-[80vh]">
+          <div className="pt-[7.75rem] md:pt-24 min-h-[80vh]">
             <BachataLocuraSocialSection
               initialTab={deepLinkTab ?? undefined}
               onOpenBooking={handleOpenBooking}
@@ -237,7 +237,7 @@ export default function App() {
             <Footer onOpenPolicy={() => setIsPolicyOpen(true)} />
           </div>
         ) : currentPage === 'schedule' ? (
-          <div className="pt-20 sm:pt-24 min-h-[80vh]">
+          <div className="pt-[7.75rem] md:pt-24 min-h-[80vh]">
             <CalendarPage
               onOpenBooking={handleOpenBooking}
               onNavigate={handleNavigate}
@@ -245,14 +245,14 @@ export default function App() {
             <Footer onOpenPolicy={() => setIsPolicyOpen(true)} />
           </div>
         ) : currentPage === 'review' ? (
-          <div className="pt-20 sm:pt-24 min-h-[80vh]">
+          <div className="pt-[7.75rem] md:pt-24 min-h-[80vh]">
             <ReviewPage
               onOpenBooking={handleOpenBooking}
             />
             <Footer onOpenPolicy={() => setIsPolicyOpen(true)} />
           </div>
         ) : currentPage === 'referral' ? (
-          <div className="pt-20 sm:pt-24 min-h-[80vh]">
+          <div className="pt-[7.75rem] md:pt-24 min-h-[80vh]">
             <ReferralProgramSection
               onOpenBooking={handleOpenBooking}
               onNavigateHome={() => handleNavigate('home')}
