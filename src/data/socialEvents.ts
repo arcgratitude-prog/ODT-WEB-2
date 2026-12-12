@@ -1,6 +1,4 @@
-import invasionFlyer from '../assets/images/urban/invasion-dec18.jpg';
-import locuraFlyer from '../assets/images/bachata_locura_flyer.jpg';
-import labNightFlyer from '../assets/images/lab_night_flyer.jpg';
+import invasionFlyer from '../assets/images/urban/invasion-flyer.jpg';
 
 // Everything the Social page shows comes from this list. To open or close
 // an event's ticket sales, flip `open`. Pass ids must match PASS options in
@@ -15,7 +13,7 @@ export interface SocialEvent {
   dateLine: string; // e.g. "Sunday, Nov 22 · 4–9 PM"
   open: boolean;
   closedLabel?: string; // shown instead of the price when open is false
-  flyer: string;
+  flyer?: string; // closed events show a greyed-out name card instead
   passId: string;
   price: number;
   cta: string;
@@ -38,9 +36,10 @@ export const SOCIAL_EVENTS: SocialEvent[] = [
     passId: 'social-invasion-10',
     price: 12,
     cta: 'Buy ticket',
+    priceNote: 'Free parking. Located inside Westshore Plaza Mall, 334 Westshore Plaza, Unit A10, Tampa, FL 33609.',
     lineup: [
-      { time: '8 PM', title: 'Class', who: 'Albina & Isaac' },
-      { time: '9 PM–1 AM', title: 'Social dancing', who: 'DJ Mambo Tribe' },
+      { time: '8–9 PM', title: 'Class', who: 'Albina & Isaac (AI Urbano / ODT)' },
+      { time: '9 PM–1 AM', title: 'Social dancing', who: 'DJ Mambo Tribe · 90% bachata / 10% salsa' },
     ],
   },
   {
@@ -49,10 +48,9 @@ export const SOCIAL_EVENTS: SocialEvent[] = [
     tagline: 'Practice. Connect. Unwind.',
     month: '3RD',
     day: 'FRI',
-    dateLine: 'Every 3rd Friday · 7–10:30 PM',
+    dateLine: 'Date TBA',
     open: false,
-    closedLabel: 'Coming soon',
-    flyer: labNightFlyer,
+    closedLabel: 'Date TBA',
     passId: 'social-labnight',
     price: 12,
     cta: 'Buy pass',
@@ -69,10 +67,9 @@ export const SOCIAL_EVENTS: SocialEvent[] = [
     tagline: 'Velvet After Dark edition',
     month: 'NEXT',
     day: 'TBA',
-    dateLine: 'Next date coming soon',
+    dateLine: 'Date TBA',
     open: false,
-    closedLabel: 'Next date TBA',
-    flyer: locuraFlyer,
+    closedLabel: 'Date TBA',
     passId: 'social-locura-door',
     price: 20,
     cta: 'Buy ticket',
