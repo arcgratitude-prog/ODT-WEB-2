@@ -15,7 +15,7 @@ interface BachataLocuraSocialSectionProps {
 // Which socials are currently open. A closed one shows greyed-out and
 // can't be clicked — flip a flag back to true when that event returns
 // (its full tab content below is untouched, just hidden behind the tab).
-const TAB_OPEN = { invasion: false, locura: true, labnight: false } as const;
+const TAB_OPEN = { invasion: true, locura: false, labnight: false } as const;
 
 export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProps> = ({ 
   initialTab,
@@ -23,7 +23,7 @@ export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProp
   onNavigateToHome 
 }) => {
   const [activeTab, setActiveTab] = useState<'invasion' | 'locura' | 'labnight'>(
-    initialTab && TAB_OPEN[initialTab] ? initialTab : 'locura'
+    initialTab && TAB_OPEN[initialTab] ? initialTab : 'invasion'
   );
   const [copiedInvasionAddress, setCopiedInvasionAddress] = useState(false);
 
@@ -92,7 +92,7 @@ export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProp
       passId: 'social-invasion-10',
       title: 'Bachata Invasion',
       shortTitle: 'Invasion',
-      detail: 'Fri, Dec 11 · 8 PM–1 AM',
+      detail: 'Fri, Dec 18 · 8 PM–1 AM',
       price: '$12',
       cta: 'Get Tickets',
       gradient: 'from-pink-500 via-fuchsia-500 to-purple-600',
@@ -141,12 +141,12 @@ export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProp
         {/* Dual Social Selector Tabs - 2 Tabs Side-by-Side */}
         <div className="grid grid-cols-3 gap-2 p-2 rounded-2xl bg-slate-900/90 border border-slate-700 shadow-2xl max-w-2xl mx-auto w-full mt-2">
           <button
-            disabled
-            aria-disabled="true"
-            className="px-2.5 sm:px-4 py-3 rounded-xl font-bold text-xs sm:text-sm tracking-wide flex flex-col items-center justify-center gap-1 text-center bg-slate-800/20 border border-slate-800 text-slate-600 opacity-50 cursor-not-allowed"
+            onClick={() => setActiveTab('invasion')}
+            className="px-2.5 sm:px-4 py-3 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all flex flex-col items-center justify-center gap-1 text-center bg-gradient-to-r from-pink-500 via-fuchsia-500 to-purple-600 text-white shadow-lg shadow-fuchsia-500/40 border border-white/50 scale-[1.02]"
           >
-            <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-slate-900 text-slate-500 border border-slate-700">
-              Coming Soon
+            <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-sm border bg-black/50 text-pink-200 border-black/40">
+              <Calendar className="w-2.5 h-2.5 text-pink-300" />
+              <span>Fri • Dec 18</span>
             </span>
             <div className="flex items-center gap-1.5">
               <Flame className="w-4 h-4 shrink-0" />
@@ -155,24 +155,15 @@ export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProp
           </button>
 
           <button
-            onClick={() => setActiveTab('locura')}
-            className={`px-2.5 sm:px-4 py-3 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all flex flex-col items-center justify-center gap-1 text-center ${
-              activeTab === 'locura'
-                ? 'bg-gradient-to-r from-slate-200 via-slate-100 to-slate-300 text-slate-950 shadow-lg shadow-white/30 border border-white/60 scale-[1.02]'
-                : 'text-slate-400 hover:text-slate-200 bg-slate-800/40 border border-slate-800'
-            }`}
+            disabled
+            aria-disabled="true"
+            className="px-2.5 sm:px-4 py-3 rounded-xl font-bold text-xs sm:text-sm tracking-wide flex flex-col items-center justify-center gap-1 text-center bg-slate-800/20 border border-slate-800 text-slate-600 opacity-50 cursor-not-allowed"
           >
-            {/* Integrated Mobile-Friendly Date Badge */}
-            <span className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-sm border ${
-              activeTab === 'locura'
-                ? 'bg-black/60 text-amber-300 border-black/40'
-                : 'bg-slate-900 text-amber-300 border border-amber-500/30'
-            }`}>
-              <Calendar className="w-2.5 h-2.5 text-amber-400" />
-              <span>Sun • Nov 22</span>
+            <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-slate-900 text-slate-500 border border-slate-700">
+              Date TBA
             </span>
             <div className="flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+              <Sparkles className="w-4 h-4 shrink-0" />
               <span>Bachata Locura</span>
             </div>
           </button>
@@ -183,7 +174,7 @@ export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProp
             className="px-2.5 sm:px-4 py-3 rounded-xl font-bold text-xs sm:text-sm tracking-wide flex flex-col items-center justify-center gap-1 text-center bg-slate-800/20 border border-slate-800 text-slate-600 opacity-50 cursor-not-allowed"
           >
             <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-slate-900 text-slate-500 border border-slate-700">
-              Coming Soon
+              Date TBA
             </span>
             <div className="flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 shrink-0" />
@@ -208,7 +199,7 @@ export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProp
               <div className="relative rounded-2xl overflow-hidden border border-fuchsia-400/50 shadow-[0_0_45px_rgba(236,72,153,0.35)]">
                 <img
                   src={invasionFlyer}
-                  alt="Bachata Invasion — Friday, December 11th at Dance Factory"
+                  alt="Bachata Invasion — Friday, December 18th at Dance Factory"
                   className="w-full h-auto block"
                 />
                 <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#0a0310] via-transparent to-transparent" />
@@ -223,10 +214,10 @@ export const BachataLocuraSocialSection: React.FC<BachataLocuraSocialSectionProp
                 Bachata <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-fuchsia-400 to-purple-400">Invasion</span>
               </h2>
               <p className="text-sm text-purple-100">
-                Friday, December 11th · 8 PM–1 AM · <span className="font-bold text-white">$12</span>
+                Friday, December 18th · 8 PM–1 AM · <span className="font-bold text-white">$12</span>
               </p>
               <p className="text-xs text-purple-300">
-                8–9 PM Class with <span className="text-white font-semibold">Albina & Isaac</span> · Social Dancing with <span className="text-white font-semibold">DJ JR</span>
+                8–9 PM Class with <span className="text-white font-semibold">Albina & Isaac</span> · Social Dancing with <span className="text-white font-semibold">DJ Mambo Tribe</span>
               </p>
               <p className="text-[10px] text-purple-400 uppercase tracking-wider font-bold">
                 90% Bachata · 10% Salsa

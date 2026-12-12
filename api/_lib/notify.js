@@ -117,9 +117,9 @@ function buildOrderReceiptEmail(order) {
     dj = null;
   } else if (isInvasion) {
     timeLabel = '8 PM–1 AM EDT';
-    dateBig = 'DEC 11';
+    dateBig = 'DEC 18';
     dateSmall = 'FRIDAY';
-    dj = 'DJ JR';
+    dj = 'DJ Mambo Tribe';
   } else if (isPrivateLesson) {
     // classesIncluded looks like "Private Lesson · Wed, Dec 9 · 7:10-7:20 PM"
     const m = (order.classesIncluded || '').match(/Wed, (\w+ \d+) · (.+)$/);
