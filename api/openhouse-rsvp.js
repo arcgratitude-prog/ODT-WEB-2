@@ -70,6 +70,15 @@ export default async function handler(req, res) {
 
     await sql`INSERT INTO openhouse_rsvps (name, email, phone, guests) VALUES (${name}, ${email || null}, ${phone || null}, ${guests});`;
 
+    const topic = process.env.NTFY_TOPIC;
+    const ntfyJob = topic
+      ? fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+          method: 'POST',
+          headers: { Title: 'New Open House RSVP!', Priority: 'high', Tags: 'dancer' },
+          body: `${name} RSVP'd for the Jan 13 Open House${email ? ` (${email})` : ''}`,
+        }).catch((err) => console.error('ntfy failed:', err))
+      : Promise.resolve();
+
     const apiKey = process.env.RESEND_API_KEY;
     if (apiKey) {
       const resend = new Resend(apiKey);
@@ -105,6 +114,7 @@ export default async function handler(req, res) {
       await Promise.allSettled(jobs);
     }
 
+    await ntfyJob;
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error('openhouse-rsvp error:', err);
