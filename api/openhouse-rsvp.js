@@ -56,7 +56,7 @@ export default async function handler(req, res) {
     const guests = Math.max(0, Math.min(5, parseInt(body.guests, 10) || 0));
 
     if (!name) return res.status(400).json({ error: 'Please enter your name.' });
-    if (!email && !phone) return res.status(400).json({ error: 'Please add a phone number or email.' });
+    if (!email) return res.status(400).json({ error: 'Please enter your email.' });
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'That email doesn\u2019t look right.' });
     if (phone && phone.replace(/\D/g, '').length < 10) return res.status(400).json({ error: 'That phone number looks too short.' });
 

@@ -48,7 +48,6 @@ function ShareButton({ dark }: { dark?: boolean }) {
 
 export function OpenHousePage() {
   const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
@@ -58,13 +57,13 @@ export function OpenHousePage() {
     e.preventDefault();
     setError('');
     if (!name.trim()) return setError('Please enter your name.');
-    if (!phone.trim() && !email.trim()) return setError('Add a phone number or email so we can reach you.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Please enter a valid email.');
     setStatus('sending');
     try {
       const r = await fetch('/api/openhouse-rsvp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone, email, website }),
+        body: JSON.stringify({ name, email, website }),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
@@ -117,7 +116,7 @@ export function OpenHousePage() {
           {status === 'done' ? (
             <div className="text-center py-6">
               <div style={{ ...anton, color: RED }} className="text-[40px] uppercase leading-none">You're in!</div>
-              <p className="mt-3 text-[17px] text-neutral-700">See you Wednesday, Jan 13 at 7 PM.{email ? ' A confirmation is on its way to your email.' : ''}</p>
+              <p className="mt-3 text-[17px] text-neutral-700">See you Wednesday, Jan 13 at 7 PM. A confirmation is on its way to your email.</p>
               <a
                 href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=AI%20Urbano%20Bachata%20Open%20House%20(Free)&dates=20270114T000000Z/20270114T030000Z&location=Dance%20Factory%2C%20334%20Westshore%20Plaza%2C%20Unit%20A10%2C%20Tampa%2C%20FL&details=3%20classes%20%2B%20a%20mini%20social.%20Albina%20%26%20Isaac%20%40ai.urbano"
                 target="_blank" rel="noreferrer"
@@ -134,8 +133,7 @@ export function OpenHousePage() {
 
               <div className="mt-5 space-y-3">
                 <input className={input} placeholder="Your name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-                <input className={input} placeholder="Phone number" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
-                <input className={input} placeholder="Email (optional if you gave a phone)" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <input className={input} placeholder="Email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
                 <input className="hidden" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} aria-hidden="true" />
               </div>
 
