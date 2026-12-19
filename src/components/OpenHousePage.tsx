@@ -13,16 +13,43 @@ const DETAILS: { label: string; value: string; sub?: string }[] = [
 ];
 
 const NIGHT = [
-  { t: '3 classes', d: 'Bachata, one after another. Start from zero or level up.' },
-  { t: 'Mini social', d: 'Dance what you learned at the end of the night.' },
-  { t: 'No partner needed', d: 'Come solo, bring a friend or bring a date. We rotate.' },
+  { t: 'Bachata Foundations', d: 'Beginner level. Start from zero: steps, timing and connection.' },
+  { t: 'Skills & Drills', d: 'Sharpen your basics with focused drills.' },
+  { t: 'Urban Flow Partner Work', d: 'Intermediate. Put it together with a partner.' },
+  { t: 'Mini Social', d: 'Dance what you learned to close out the night.' },
 ];
+
+const SHARE_URL = 'https://officialdancetheory.com/openhouse';
+const SHARE_TEXT = 'Free Bachata Open House with AI Urbano, Wed Jan 13, 7-10 PM at Dance Factory (Westshore Plaza). Come with me!';
+
+function ShareButton({ dark }: { dark?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'AI Urbano Bachata Open House', text: SHARE_TEXT, url: SHARE_URL });
+        return;
+      }
+    } catch { return; }
+    try {
+      await navigator.clipboard.writeText(`${SHARE_TEXT} ${SHARE_URL}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.location.href = `sms:?&body=${encodeURIComponent(`${SHARE_TEXT} ${SHARE_URL}`)}`;
+    }
+  };
+  return (
+    <button type="button" onClick={share} className={`w-full rounded-xl border-2 py-3.5 text-[17px] font-semibold ${dark ? 'border-white text-white' : 'border-neutral-900 text-neutral-900'}`}>
+      {copied ? 'Link copied! Paste it anywhere' : 'Share with a friend or partner'}
+    </button>
+  );
+}
 
 export function OpenHousePage() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [guests, setGuests] = useState(0);
   const [website, setWebsite] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
@@ -37,7 +64,7 @@ export function OpenHousePage() {
       const r = await fetch('/api/openhouse-rsvp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone, email, guests, website }),
+        body: JSON.stringify({ name, phone, email, website }),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
@@ -71,7 +98,7 @@ export function OpenHousePage() {
       <main className="mx-auto max-w-[560px] px-5 pb-16 -mt-6 relative">
         <h2 style={{ ...anton, color: RED }} className="text-[44px] leading-[0.95] uppercase">New year.<br />New moves.</h2>
         <p className="mt-3 text-[17px] leading-relaxed text-neutral-700">
-          A free Bachata night for first-timers to dancers ready to level up. Three classes and a mini social to close it out.
+          A free Bachata night for first-timers to dancers ready to level up. Three classes, from beginner to intermediate, and a mini social to close it out.
         </p>
 
         {/* Key details */}
@@ -98,6 +125,7 @@ export function OpenHousePage() {
               >
                 Add to calendar
               </a>
+              <div className="mt-3"><ShareButton /></div>
             </div>
           ) : (
             <form onSubmit={submit} noValidate>
@@ -109,15 +137,6 @@ export function OpenHousePage() {
                 <input className={input} placeholder="Phone number" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
                 <input className={input} placeholder="Email (optional if you gave a phone)" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
                 <input className="hidden" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} aria-hidden="true" />
-
-                <div className="flex items-center justify-between rounded-xl border-2 border-neutral-300 px-4 py-2.5">
-                  <span className="text-[16px] text-neutral-700">Bringing friends?</span>
-                  <div className="flex items-center gap-3">
-                    <button type="button" onClick={() => setGuests((g) => Math.max(0, g - 1))} className="h-9 w-9 rounded-full bg-neutral-200 text-xl font-bold" aria-label="Fewer guests">−</button>
-                    <span className="w-6 text-center text-[18px] font-semibold">+{guests}</span>
-                    <button type="button" onClick={() => setGuests((g) => Math.min(5, g + 1))} className="h-9 w-9 rounded-full bg-neutral-200 text-xl font-bold" aria-label="More guests">+</button>
-                  </div>
-                </div>
               </div>
 
               {error && <p className="mt-3 text-[15px] font-medium" style={{ color: RED }}>{error}</p>}
@@ -149,13 +168,8 @@ export function OpenHousePage() {
               </div>
             ))}
           </div>
-        </section>
-
-        {/* After */}
-        <section className="mt-10 rounded-3xl bg-neutral-900 text-white p-5">
-          <div className="text-[11px] uppercase tracking-[0.14em] text-neutral-400">Love it? Keep going</div>
-          <div style={anton} className="mt-1 text-[26px] uppercase leading-tight">6-week cycle starts Jan 20</div>
-          <p className="mt-2 text-[15px] text-neutral-300">Wednesdays, Jan 20 – Feb 24, same place. Ask us about it at the open house.</p>
+          <p className="mt-3 text-[15px] text-neutral-600">No partner needed. Come solo or bring someone.</p>
+          <div className="mt-4"><ShareButton /></div>
         </section>
 
         {/* Location */}
