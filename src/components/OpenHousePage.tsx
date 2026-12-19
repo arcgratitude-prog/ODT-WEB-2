@@ -85,7 +85,7 @@ export function OpenHousePage() {
               <div style={{ ...anton, color: RED }} className="text-[40px] uppercase leading-none">You're in!</div>
               <p className="mt-3 text-[17px] text-neutral-700">See you Wednesday, Jan 13 at 7 PM.{email ? ' A confirmation is on its way to your email.' : ''}</p>
               <a
-                href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Urban%20Bachata%20Open%20House%20(Free)&dates=20270114T000000Z/20270114T030000Z&location=Dance%20Factory%2C%20Westshore%20Plaza%20Mall%2C%20Tampa%20FL&details=3%20classes%20%2B%20a%20mini%20social.%20Albina%20%26%20Isaac%20%40ai.urbano"
+                href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Urban%20Bachata%20Open%20House%20(Free)&dates=20270114T000000Z/20270114T030000Z&location=Dance%20Factory%2C%20334%20Westshore%20Plaza%2C%20Unit%20A10%2C%20Tampa%2C%20FL&details=3%20classes%20%2B%20a%20mini%20social.%20Albina%20%26%20Isaac%20%40ai.urbano"
                 target="_blank" rel="noreferrer"
                 className="mt-6 inline-block rounded-xl border-2 border-neutral-900 px-5 py-3 font-semibold"
               >
@@ -154,8 +154,8 @@ export function OpenHousePage() {
         {/* Location */}
         <section className="mt-10">
           <h2 style={anton} className="text-[28px] uppercase">Getting there</h2>
-          <p className="mt-2 text-[16px] text-neutral-700">Dance Factory, inside Westshore Plaza Mall<br />250 Westshore Plaza, Tampa, FL</p>
-          <a href="https://maps.google.com/?q=Dance+Factory+Westshore+Plaza+Tampa" target="_blank" rel="noreferrer" className="mt-3 inline-block rounded-xl border-2 border-neutral-900 px-5 py-3 font-semibold">Open in Maps</a>
+          <p className="mt-2 text-[16px] text-neutral-700">Dance Factory, inside Westshore Plaza Mall<br />334 Westshore Plaza, Unit A10, Tampa, FL 33609</p>
+          <a href="https://maps.google.com/?q=334+Westshore+Plaza+Unit+A10+Tampa+FL" target="_blank" rel="noreferrer" className="mt-3 inline-block rounded-xl border-2 border-neutral-900 px-5 py-3 font-semibold">Open in Maps</a>
         </section>
 
         <footer className="mt-12 text-center text-[14px] text-neutral-600">

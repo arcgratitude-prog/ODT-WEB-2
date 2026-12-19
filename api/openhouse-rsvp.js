@@ -95,7 +95,7 @@ export default async function handler(req, res) {
                 Hey ${esc(name.split(' ')[0])}, see you at the <b>FREE Urban Bachata Open House</b>.<br><br>
                 <b>Wed, Jan 13 &middot; 7&ndash;10 PM</b><br>
                 3 classes + a mini social at the end<br>
-                Dance Factory, Westshore Plaza Mall, Tampa<br><br>
+                Dance Factory, 334 Westshore Plaza, Unit A10, Tampa<br><br>
                 No partner or experience needed. Wear comfy shoes and bring water.<br><br>
                 &mdash; Albina &amp; Isaac &middot; @ai.urbano
               </div>
