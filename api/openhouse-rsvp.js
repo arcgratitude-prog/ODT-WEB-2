@@ -87,12 +87,12 @@ export default async function handler(req, res) {
         jobs.push(resend.emails.send({
           from: FROM,
           to: email,
-          subject: 'You\u2019re in: AI Urbano Open House, Wed Jan 13',
+          subject: 'You\u2019re in: AI Urbano Bachata Open House, Wed Jan 13',
           html: `
             <div style="font-family:-apple-system,sans-serif;max-width:480px;margin:0 auto;background:#111;color:#eee;border-radius:14px;overflow:hidden">
               <div style="background:#d7192a;padding:22px 24px;color:#fff;font-size:24px;font-weight:900;letter-spacing:.03em">YOU'RE ON THE LIST</div>
               <div style="padding:22px 24px;font-size:15px;line-height:1.55">
-                Hey ${esc(name.split(' ')[0])}, see you at the <b>FREE Urban Bachata Open House</b>.<br><br>
+                Hey ${esc(name.split(' ')[0])}, see you at the <b>FREE AI Urbano Bachata Open House</b>.<br><br>
                 <b>Wed, Jan 13 &middot; 7&ndash;10 PM</b><br>
                 3 classes + a mini social at the end<br>
                 Dance Factory, 334 Westshore Plaza, Unit A10, Tampa<br><br>

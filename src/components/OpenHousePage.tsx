@@ -13,7 +13,7 @@ const DETAILS: { label: string; value: string; sub?: string }[] = [
 ];
 
 const NIGHT = [
-  { t: '3 classes', d: 'Urban Bachata, one after another. Start from zero or level up.' },
+  { t: '3 classes', d: 'Bachata, one after another. Start from zero or level up.' },
   { t: 'Mini social', d: 'Dance what you learned at the end of the night.' },
   { t: 'No partner needed', d: 'Come solo, bring a friend or bring a date. We rotate.' },
 ];
@@ -57,14 +57,21 @@ export function OpenHousePage() {
 
       {/* Hero: the flyer artwork */}
       <header className="relative mx-auto max-w-[560px]">
-        <img src="/openhouse/hero.jpg" alt="Open House, Urban Bachata, Wed Jan 13, Free" className="block w-full" />
+        <div className="bg-[#d9d9d9] px-5 pt-8 pb-4 text-center">
+          <div style={anton} className="text-[15px] uppercase tracking-[0.25em] text-neutral-700">
+            <a href="https://instagram.com/ai.urbano" target="_blank" rel="noreferrer">AI Urbano</a> presents
+          </div>
+          <h1 style={anton} className="mt-2 text-[58px] sm:text-[72px] leading-[0.9] uppercase text-neutral-900">Bachata<br /><span style={{ color: RED }}>Open House</span></h1>
+          <div style={anton} className="mt-3 text-[20px] uppercase text-neutral-900">Wed Jan 13 · 7–10 PM · Free</div>
+        </div>
+        <img src="/openhouse/hero.jpg" alt="Albina and Isaac of AI Urbano" className="block w-full" />
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#ececec] to-transparent" />
       </header>
 
       <main className="mx-auto max-w-[560px] px-5 pb-16 -mt-6 relative">
-        <h1 style={{ ...anton, color: RED }} className="text-[44px] leading-[0.95] uppercase">New year.<br />New moves.</h1>
+        <h2 style={{ ...anton, color: RED }} className="text-[44px] leading-[0.95] uppercase">New year.<br />New moves.</h2>
         <p className="mt-3 text-[17px] leading-relaxed text-neutral-700">
-          A free night of Urban Bachata for first-timers to dancers ready to level up. Three classes and a mini social to close it out.
+          A free Bachata night for first-timers to dancers ready to level up. Three classes and a mini social to close it out.
         </p>
 
         {/* Key details */}
@@ -85,7 +92,7 @@ export function OpenHousePage() {
               <div style={{ ...anton, color: RED }} className="text-[40px] uppercase leading-none">You're in!</div>
               <p className="mt-3 text-[17px] text-neutral-700">See you Wednesday, Jan 13 at 7 PM.{email ? ' A confirmation is on its way to your email.' : ''}</p>
               <a
-                href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Urban%20Bachata%20Open%20House%20(Free)&dates=20270114T000000Z/20270114T030000Z&location=Dance%20Factory%2C%20334%20Westshore%20Plaza%2C%20Unit%20A10%2C%20Tampa%2C%20FL&details=3%20classes%20%2B%20a%20mini%20social.%20Albina%20%26%20Isaac%20%40ai.urbano"
+                href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=AI%20Urbano%20Bachata%20Open%20House%20(Free)&dates=20270114T000000Z/20270114T030000Z&location=Dance%20Factory%2C%20334%20Westshore%20Plaza%2C%20Unit%20A10%2C%20Tampa%2C%20FL&details=3%20classes%20%2B%20a%20mini%20social.%20Albina%20%26%20Isaac%20%40ai.urbano"
                 target="_blank" rel="noreferrer"
                 className="mt-6 inline-block rounded-xl border-2 border-neutral-900 px-5 py-3 font-semibold"
               >
