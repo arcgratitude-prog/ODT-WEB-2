@@ -22,6 +22,7 @@ import { AdminCheckIn } from './components/AdminCheckIn';
 import { AdminMembers } from './components/AdminMembers';
 import { InAppBrowserNotice } from './components/InAppBrowserNotice';
 import { DigitalPassPage } from './components/DigitalPassPage';
+import { AdminRsvps } from './components/AdminRsvps';
 import { OpenHousePage } from './components/OpenHousePage';
 import { TicketPass } from './types';
 
@@ -175,6 +176,9 @@ export default function App() {
     const search = window.location.search.toLowerCase();
     if (path === '/checkin' || search.includes('admin=checkin')) {
       return <AdminCheckIn />;
+    }
+    if (path === '/rsvps' || path === '/rsvp') {
+      return <AdminRsvps />;
     }
     if (path === '/openhouse' || path === '/open-house') {
       return <OpenHousePage />;
