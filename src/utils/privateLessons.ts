@@ -7,7 +7,7 @@
 
 export const PRIVATE_LESSON_PASS_NAME = 'Private Lesson (10 min)';
 
-export const LESSON_DATES = ['2026-12-02', '2026-12-09', '2026-12-16', '2026-12-23'];
+export const LESSON_DATES = ['2026-12-02', '2026-12-09', '2026-12-16'];
 
 const START_MINUTES = 19 * 60;
 export const SLOT_COUNT = 6;

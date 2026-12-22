@@ -4,6 +4,7 @@
 // The secret key never leaves this server-side file.
 
 import { CYCLE_ENDS_AT, isCyclePass } from './_lib/cycle.js';
+import { isPausedDropIn } from './_lib/noClass.js';
 import Stripe from 'stripe';
 import { sql, ensureMembersTable, ensureBookingsTable } from './_lib/db.js';
 import { verifyPassword } from './_lib/password.js';
@@ -49,6 +50,10 @@ export default async function handler(req, res) {
     const realPricePerTicketCents = getRealPriceInCents(passName);
     if (realPricePerTicketCents === null) {
       return res.status(400).json({ error: 'Unrecognized pass — cannot determine price.' });
+    }
+
+    if (isPausedDropIn(passName)) {
+      return res.status(400).json({ error: 'There is no class this Wednesday, so drop-ins are closed this week.' });
     }
 
     if (isCyclePass(passName) && new Date() > new Date(CYCLE_ENDS_AT)) {

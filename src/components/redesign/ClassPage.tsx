@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, ArrowDown, MapPin } from 'lucide-react';
-import { PRACTICE_HOUR, PASS_OPTIONS, STUDIO_INFO } from '../../data/danceData';
-import { PassesSection } from './PassesSection';
+import { NO_CLASS, noClassThisWeek, PRACTICE_HOUR, PASS_OPTIONS, STUDIO_INFO } from '../../data/danceData';
+import { NoClassNote, PassesSection } from './PassesSection';
 import { VisitSection, FaqSection } from './InfoSections';
 import { OpenHouseBanner } from './OpenHouseBanner';
 import soloImg from '../../assets/images/urban/solo.jpg';
@@ -33,6 +33,7 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
 
   // Names and descriptions are Antonio's wording, same as the open house
   // page. Checkout labels come from CLASSES_DATA and are separate.
+  const noClass = noClassThisWeek();
   const lineup = [
     { id: 'foundations', time: PRACTICE_HOUR.time, title: 'Bachata Foundations', blurb: 'Beginner level. Start from zero: steps, timing and connection.' },
     { id: 'skills-drills', time: '8:00 PM - 9:00 PM', title: 'Skills & Drills', blurb: 'Sharpen your basics with focused drills.' },
@@ -114,14 +115,16 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
       {/* LINEUP */}
       <section id="lineup" className="graffiti-bg px-5 py-16 max-w-5xl mx-auto">
         <motion.div {...fadeUp}>
-          <p className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#2ee8ff]">Tonight's floor</p>
+          <p className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#2ee8ff]">{noClass ? 'Every Wednesday' : "Tonight's floor"}</p>
           <h2 className="mt-2 font-anton uppercase text-6xl sm:text-7xl text-[#f5efe8]">
             Three hours.<br />
             <span className="text-outline">Three ways in.</span>
           </h2>
         </motion.div>
 
-        <div className="mt-8 space-y-3">
+        {noClass && <NoClassNote className="mt-6" />}
+
+        <div className={`mt-8 space-y-3 ${noClass ? 'grayscale opacity-45' : ''}`}>
           {lineup.map((l, i) => (
             <motion.div key={l.id} {...fadeUp} transition={{ ...fadeUp.transition, delay: i * 0.06 }} className="odt-glass rounded-3xl flex items-center gap-4 p-5">
               <span className="font-anton text-3xl text-[#2ee8ff] w-[4.5rem] shrink-0 whitespace-nowrap">{shortTime(l.time)}</span>

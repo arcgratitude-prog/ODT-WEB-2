@@ -66,6 +66,12 @@ export const CLASSES_DATA: ClassItem[] = [
 // in api/_lib/cycle.js and in api/_lib/notify.js.
 export const CYCLE = { dates: 'Jan 20 – Feb 24', startsAt: '2027-01-20T05:00:00Z', endsAt: '2027-02-25T04:59:59Z' };
 
+// A Wednesday with no class: greys out the lineup and drop-ins until that
+// night is over, then everything reopens by itself. Keep in sync with
+// NO_CLASS_UNTIL in api/_lib/noClass.js. 6-week passes stay on sale.
+export const NO_CLASS = { date: 'Wed, Dec 23', until: '2026-12-24T05:00:00Z' };
+export const noClassThisWeek = (now: Date = new Date()): boolean => now < new Date(NO_CLASS.until);
+
 // The 7 PM beginner class. It starts with the cycle on Jan 20 (7 PM is
 // free practice before then).
 export const FOUNDATIONS_CLASS = {

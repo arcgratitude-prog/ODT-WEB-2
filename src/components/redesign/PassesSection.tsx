@@ -1,13 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
-import { PASS_OPTIONS, CLASSES_DATA, FOUNDATIONS_CLASS, CYCLE } from '../../data/danceData';
+import { PASS_OPTIONS, CLASSES_DATA, FOUNDATIONS_CLASS, CYCLE, NO_CLASS, noClassThisWeek } from '../../data/danceData';
 import type { PassOption } from '../../types';
 import { LESSON_DATES, SLOT_COUNT, slotLabel, slotTimeText, dateChipText, isSlotPast } from '../../utils/privateLessons';
 
 interface PassesSectionProps {
   onOpenDropInBooking: (passTypeId: string, classTimes: string[]) => void;
 }
+
+export const NoClassNote: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <p className={`rounded-2xl border border-[#ff2e93] bg-[#ff2e93]/12 px-4 py-3 text-base font-semibold text-white ${className}`}>
+    No class this week ({NO_CLASS.date})
+  </p>
+);
 
 type Mode = 'dropin' | 'tier' | 'private';
 
@@ -70,6 +76,7 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
               passes={dropIns}
               bookLabel="Book"
               showFoundationsStart
+              noClass={noClassThisWeek()}
               onBook={onOpenDropInBooking}
             />
           )}
@@ -106,8 +113,9 @@ const ClassPicker: React.FC<{
   bookLabel: string;
   closedLabel?: string;
   showFoundationsStart?: boolean;
+  noClass?: boolean;
   onBook: (passTypeId: string, classTimes: string[]) => void;
-}> = ({ title, detail, passes, bookLabel, closedLabel, showFoundationsStart, onBook }) => {
+}> = ({ title, detail, passes, bookLabel, closedLabel, showFoundationsStart, noClass, onBook }) => {
   const [picked, setPicked] = useState<string[]>([]);
   const pass = passes.find((p) => p.classesCount === picked.length);
   const foundationsNote = showFoundationsStart && new Date() < new Date(CYCLE.startsAt) ? ` · ${FOUNDATIONS_CLASS.note}` : '';
@@ -116,13 +124,14 @@ const ClassPicker: React.FC<{
     <div className="odt-glass rounded-3xl p-5 sm:p-6">
       <h3 className="font-anton uppercase text-3xl text-white">{title}</h3>
       <p className="mt-1 text-sm text-white/70">{detail}</p>
-      <p className="mt-5 text-[10px] font-mono uppercase tracking-[0.3em] text-white/50">Tap the classes you want</p>
-      <div className="mt-2 space-y-2">
+      {noClass ? <NoClassNote className="mt-5" /> : <p className="mt-5 text-[10px] font-mono uppercase tracking-[0.3em] text-white/50">Tap the classes you want</p>}
+      <div className={`mt-2 space-y-2 ${noClass ? 'grayscale opacity-45' : ''}`}>
         {WEDNESDAY_CLASSES.map((c) => {
           const on = picked.includes(c.id);
           return (
             <button
               key={c.id}
+              disabled={noClass}
               onClick={() => setPicked((p) => (on ? p.filter((id) => id !== c.id) : [...p, c.id]))}
               aria-pressed={on}
               className={`w-full flex items-center gap-4 rounded-2xl p-4 border text-left transition-colors ${on ? 'border-[#ff2e93] bg-[#ff2e93]/12' : 'border-white/12 bg-black/20'}`}
@@ -148,8 +157,8 @@ const ClassPicker: React.FC<{
         ))}
       </div>
       <BookButton
-        disabled={!pass || Boolean(closedLabel)}
-        label={closedLabel ?? (pass ? `${bookLabel} · $${pass.price}` : 'Pick a class to continue')}
+        disabled={!pass || Boolean(closedLabel) || noClass}
+        label={closedLabel ?? (noClass ? 'No class this week' : pass ? `${bookLabel} · $${pass.price}` : 'Pick a class to continue')}
         onClick={() => pass && onBook(pass.id, classTimes(WEDNESDAY_CLASSES.filter((c) => picked.includes(c.id)).map((c) => c.id)))}
       />
     </div>

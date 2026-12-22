@@ -10,7 +10,7 @@
 export const PRIVATE_LESSON_PASS_NAME = 'Private Lesson (10 min)';
 
 // Wednesdays the practice hour runs (Last cycle of the year: Dec 2 - Dec 23).
-export const LESSON_DATES = ['2026-12-02', '2026-12-09', '2026-12-16', '2026-12-23'];
+export const LESSON_DATES = ['2026-12-02', '2026-12-09', '2026-12-16'];
 
 const START_MINUTES = 19 * 60; // 7:00 PM
 const SLOT_COUNT = 6;
