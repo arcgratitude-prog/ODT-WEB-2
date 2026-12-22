@@ -1,3 +1,4 @@
+import { CYCLE } from '../data/danceData';
 import React, { useEffect, useState } from 'react';
 import { Loader2, AlertTriangle } from 'lucide-react';
 import { TicketData, ViewMode } from '../types/digitalPass';
@@ -111,7 +112,7 @@ function bookingToTicketData(b: RawBooking): TicketData {
     ];
   } else {
     // Weekly class pass (tier or drop-in) — recurring, no single event date.
-    date = 'Ongoing — Weekly';
+    date = /6-Week Cycle/i.test(b.passName) ? `Wednesdays, ${CYCLE.dates}` : 'Ongoing — Weekly';
     time = b.classesIncluded || 'See class schedule';
     doorsOpen = 'N/A';
     dj = '';

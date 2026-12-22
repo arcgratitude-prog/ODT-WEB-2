@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Sparkles, CheckCircle2, Calendar, MapPin, Download, QrCode, Ticket, ShieldCheck, User, Mail, Phone, ArrowRight, Lock, AlertCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { PASS_OPTIONS, SOCIAL_PASS_OPTION, SOCIAL_PASS_DOOR_OPTION, BACHATA_INVASION_PASS_OPTION, BOOT_CAMP_PASS_OPTION, LAB_NIGHT_PASS_OPTION, PRIVATE_LESSON_PASS_OPTION, X1_MONTHLY_PASS_OPTION, X1_DROPIN_PASS_OPTION, STUDIO_INFO } from '../data/danceData';
+import { CYCLE, PASS_OPTIONS, SOCIAL_PASS_OPTION, SOCIAL_PASS_DOOR_OPTION, BACHATA_INVASION_PASS_OPTION, BOOT_CAMP_PASS_OPTION, LAB_NIGHT_PASS_OPTION, PRIVATE_LESSON_PASS_OPTION, X1_MONTHLY_PASS_OPTION, X1_DROPIN_PASS_OPTION, STUDIO_INFO } from '../data/danceData';
 import { TicketPass, CheckoutTheme } from '../types';
 import { getEventEndsAtISO } from '../utils/eventSchedule';
 import { CustomStripeCheckout } from './CustomStripeCheckout';
@@ -45,6 +45,7 @@ const getEventDateLabel = (passName: string): string => {
   if (/Invasion/i.test(passName)) return 'Friday, December 18th (8:00 PM - 1:00 AM)';
   if (/Private Lesson/i.test(passName)) return 'Wednesday, 7:00 PM - 8:00 PM (Your Slot Is Listed Below)';
   if (/X1/i.test(passName)) return 'Private Session — Scheduled Directly With Albina & Antonio';
+  if (/6-Week Cycle/i.test(passName)) return `Wednesdays, ${CYCLE.dates} (See Your Class Times Below)`;
   // Weekly Tiers and class drop-ins: recurring, not a single calendar date.
   return 'Every Wednesday (See Your Selected Class Time Below)';
 };
@@ -266,7 +267,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
   const displayTotal = confirmedTotalDollars !== null ? confirmedTotalDollars : totalPrice;
   // Real weekly Tiers only — not drop-ins, not X1 (a separate program
   // that happens to share the same underlying "type" value).
-  const isTierPass = ['track-skills', 'track-urbanflow'].includes(currentPassOption.id);
+  const isTierPass = ['cycle-1', 'cycle-2', 'cycle-3', 'track-skills', 'track-urbanflow'].includes(currentPassOption.id);
   // Active-member 20% discount is offered on the three ticketed Locura-
   // weekend events (Invasion, Locura, Boot Camp) — matches the actual
   // server-side check in create-payment-intent.js.
@@ -578,7 +579,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
                     ) : (
                       <div className="space-y-4">
                         <p className="text-sm text-white/65">
-                          Tiers come with a member account so we can track your 4 weeks and perks. Set a password, or use your existing one to renew.
+                          Your pass comes with a member account so we can track your weeks and perks. Set a password, or use your existing one to renew.
                         </p>
                         <div>
                           <label className={labelCls}>Password</label>

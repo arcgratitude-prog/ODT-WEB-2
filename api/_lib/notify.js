@@ -134,8 +134,9 @@ function buildOrderReceiptEmail(order) {
     dj = null;
   } else {
     timeLabel = order.classesIncluded || 'See schedule';
-    dateBig = 'WEEKLY';
-    dateSmall = 'ONGOING';
+    const isCycle = passNameLower.includes('6-week cycle');
+    dateBig = isCycle ? 'JAN 20' : 'WEEKLY';
+    dateSmall = isCycle ? 'TO FEB 24' : 'ONGOING';
     dj = null;
   }
 

@@ -1,3 +1,4 @@
+import { CYCLE } from '../data/danceData';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Search, Check, X, RefreshCw, Users, LogOut, Pencil } from 'lucide-react';
 
@@ -307,6 +308,7 @@ export const AdminCheckIn: React.FC = () => {
     if (b.membership_expires_at) {
       return new Date(b.membership_expires_at) < today;
     }
+    if (/6-Week Cycle/i.test(b.pass_name)) return new Date(CYCLE.endsAt) < today;
     const membershipExpiresAt = new Date(b.created_at);
     membershipExpiresAt.setDate(membershipExpiresAt.getDate() + 28);
     return membershipExpiresAt < today;

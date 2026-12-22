@@ -3,6 +3,7 @@
 // custom payment UI (as opposed to Stripe's pre-built checkout page).
 // The secret key never leaves this server-side file.
 
+import { CYCLE_ENDS_AT, isCyclePass } from './_lib/cycle.js';
 import Stripe from 'stripe';
 import { sql, ensureMembersTable, ensureBookingsTable } from './_lib/db.js';
 import { verifyPassword } from './_lib/password.js';
@@ -48,6 +49,10 @@ export default async function handler(req, res) {
     const realPricePerTicketCents = getRealPriceInCents(passName);
     if (realPricePerTicketCents === null) {
       return res.status(400).json({ error: 'Unrecognized pass — cannot determine price.' });
+    }
+
+    if (isCyclePass(passName) && new Date() > new Date(CYCLE_ENDS_AT)) {
+      return res.status(400).json({ error: 'This 6-week cycle has ended. Please check back for the next one.' });
     }
 
     // Clamp defensively — matches the same 1–10 range enforced again in

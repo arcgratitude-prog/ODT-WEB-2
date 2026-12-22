@@ -12,6 +12,7 @@
 //      copy that into your Vercel environment variables as
 //      STRIPE_WEBHOOK_SECRET
 
+import { membershipExpiry } from './_lib/cycle.js';
 import Stripe from 'stripe';
 import { ensureBookingsTable, ensureMembersTable, sql } from './_lib/db.js';
 import { sendBookingAlertEmail, sendBookingPushNotification, sendCustomerConfirmationEmail } from './_lib/notify.js';
@@ -244,15 +245,15 @@ export default async function handler(req, res) {
   // drop-ins, not X1 Monthly (a completely separate program that happens
   // to share the same "cycle_4week" passType). Matching on the pass name
   // itself ("Tier 1: ...", "Tier 2: ...") is the reliable way to tell
-  // them apart. Fully automatic: always resets to exactly 28 days from
-  // *this* successful payment, no manual override, no stacking.
+  // them apart. Fully automatic, no stacking: see membershipExpiry in
+  // api/_lib/cycle.js for how long each pass lasts.
   const isTierPurchase = isNewOrder && /^Tier \d+:/.test(order.passName || '');
   if (isTierPurchase) {
     try {
       await ensureMembersTable();
       const normalizedEmail = (order.customerEmail || '').trim().toLowerCase();
       if (normalizedEmail && normalizedEmail !== 'unknown@example.com') {
-        const expiresAt = new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString();
+        const expiresAt = membershipExpiry(order.passName).toISOString();
         await sql`
           UPDATE members
           SET membership_expires_at = ${expiresAt},

@@ -10,10 +10,13 @@ interface PassesSectionProps {
 
 type Mode = 'dropin' | 'tier' | 'private';
 
+// All three Wednesday classes, in order.
+const CYCLE_CLASSES = [FOUNDATIONS_CLASS, ...CLASSES_DATA];
+
 const classTimes = (ids: string[]) =>
   ids
-    .map((id) => CLASSES_DATA.find((c) => c.id === id))
-    .filter((c): c is (typeof CLASSES_DATA)[number] => Boolean(c))
+    .map((id) => CYCLE_CLASSES.find((c) => c.id === id))
+    .filter((c): c is (typeof CYCLE_CLASSES)[number] => Boolean(c))
     .map((c) => `${c.time} (${c.title})`);
 
 const shortTime = (range: string) => range.split('-')[0].replace(':00', '').trim();
@@ -27,6 +30,12 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
   const [dropInId, setDropInId] = useState(dropIns[0]?.id ?? 'dropin-1');
   const [picked, setPicked] = useState<string[]>([]);
   const dropIn = dropIns.find((p) => p.id === dropInId) ?? dropIns[0];
+
+  // 6-week cycle: tap 1-3 classes, the matching pass sets the price.
+  const cyclePasses = PASS_OPTIONS.filter((p) => p.id.startsWith('cycle-'));
+  const [cyclePicked, setCyclePicked] = useState<string[]>([]);
+  const cyclePass = cyclePasses.find((p) => p.classesCount === cyclePicked.length);
+  const cycleOver = new Date() > new Date(CYCLE.endsAt);
 
   // A 2-class drop-in always means both classes.
   useEffect(() => {
@@ -42,7 +51,7 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
 
   const modes: { id: Mode; label: string; sub: string }[] = [
     { id: 'dropin', label: 'Drop in', sub: `from $${Math.min(...dropIns.map((p) => p.price))}` },
-    { id: 'tier', label: '6 weeks', sub: `starts ${CYCLE.starts}` },
+    { id: 'tier', label: '6 weeks', sub: `from $${Math.min(...cyclePasses.map((p) => p.price))}` },
     { id: 'private', label: 'Private', sub: 'from $10' },
   ];
 
@@ -135,18 +144,42 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
             <div className="odt-glass rounded-3xl p-5 sm:p-6">
               <h3 className="font-anton uppercase text-3xl text-white">6-week cycle</h3>
               <p className="mt-1 text-sm text-white/70">Every Wednesday, {CYCLE.dates}.</p>
-              <div className="mt-4 space-y-2">
-                {[FOUNDATIONS_CLASS, ...CLASSES_DATA].map((c) => (
-                  <div key={c.title} className="flex items-center gap-4 rounded-2xl p-4 border border-white/12 bg-black/20">
-                    <span className="font-anton text-2xl text-[#2ee8ff] w-16 shrink-0 whitespace-nowrap">{shortTime(c.time)}</span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-white font-semibold">{c.title}</span>
-                      <span className="block text-xs text-white/70">{c.level}</span>
-                    </span>
+              <p className="mt-5 text-[10px] font-mono uppercase tracking-[0.3em] text-white/50">Tap the classes you want</p>
+              <div className="mt-2 space-y-2">
+                {CYCLE_CLASSES.map((c) => {
+                  const on = cyclePicked.includes(c.id);
+                  return (
+                    <button
+                      key={c.id}
+                      onClick={() => setCyclePicked((p) => (on ? p.filter((id) => id !== c.id) : [...p, c.id]))}
+                      aria-pressed={on}
+                      className={`w-full flex items-center gap-4 rounded-2xl p-4 border text-left transition-colors ${on ? 'border-[#ff2e93] bg-[#ff2e93]/12' : 'border-white/12 bg-black/20'}`}
+                    >
+                      <span className="font-anton text-2xl text-[#2ee8ff] w-16 shrink-0 whitespace-nowrap">{shortTime(c.time)}</span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-white font-semibold">{c.title}</span>
+                        <span className="block text-xs text-white/70">{c.level}</span>
+                      </span>
+                      <span className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${on ? 'bg-[#ff2e93] border-[#ff2e93]' : 'border-white/30'}`}>
+                        {on && <Check className="w-4 h-4 text-white" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                {cyclePasses.map((p) => (
+                  <div key={p.id} className={`rounded-2xl py-3 border ${p.id === cyclePass?.id ? 'border-[#ff2e93] bg-[#ff2e93]/12' : 'border-white/12'}`}>
+                    <span className="block font-anton text-2xl text-white">${p.price}</span>
+                    <span className="block text-xs text-white/70">{p.classesCount} class{p.classesCount > 1 ? 'es' : ''}</span>
                   </div>
                 ))}
               </div>
-              <p className="mt-4 text-center font-semibold text-[#2ee8ff]">Sign-up and prices coming soon</p>
+              <BookButton
+                disabled={!cyclePass || cycleOver}
+                label={cycleOver ? 'Next cycle coming soon' : cyclePass ? `Book 6 weeks · $${cyclePass.price}` : 'Pick a class to continue'}
+                onClick={() => cyclePass && onOpenDropInBooking(cyclePass.id, classTimes(CYCLE_CLASSES.filter((c) => cyclePicked.includes(c.id)).map((c) => c.id)))}
+              />
             </div>
           )}
 

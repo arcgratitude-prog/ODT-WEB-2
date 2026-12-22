@@ -61,18 +61,19 @@ export const CLASSES_DATA: ClassItem[] = [
 ];
 
 // Classes now run in 6-week cycles. The old 4-week tier passes below stay
-// defined for past buyers but are no longer offered. Before selling a 6-week
-// pass: the memberships code (stripe-webhook.js, AdminCheckIn.tsx) still
-// expires every tier 28 days after purchase and needs the cycle's dates.
-export const CYCLE = { dates: 'Jan 20 – Feb 24', starts: 'Jan 20' };
+// defined for past buyers but are no longer offered.
+// For the next cycle, update the dates here, in the cycle-* passes below,
+// in api/_lib/cycle.js and in api/_lib/notify.js.
+export const CYCLE = { dates: 'Jan 20 – Feb 24', starts: 'Jan 20', endsAt: '2027-02-25T04:59:59Z' };
 
-// The 7 PM beginner class. Shown in Book & Pay but not sellable until Antonio
-// sets its price; then it needs a pass here and in api/_lib/priceCatalog.js.
+// The 7 PM beginner class. Sold as part of the 6-week cycle; not sold as
+// a drop-in until Antonio sets that price.
 export const FOUNDATIONS_CLASS = {
+  id: 'foundations',
   time: '7:00 PM - 8:00 PM',
   title: 'Bachata Foundations',
   level: 'Beginner',
-  status: 'Price coming soon'
+  status: 'Drop-in price coming soon'
 };
 
 // 7:00-8:00 PM Wednesday is NOT a ticketed class: it's a free practice
@@ -197,6 +198,47 @@ export const LAB_NIGHT_PASS_OPTION: PassOption = {
 };
 
 export const PASS_OPTIONS: PassOption[] = [
+  // 6-week cycle, priced by classes per week. Names and prices must match
+  // api/_lib/priceCatalog.js; the "Tier N:" prefix activates membership.
+  {
+    id: 'cycle-1',
+    name: 'Tier 1: 6-Week Cycle (1 Class)',
+    price: 100,
+    tagline: 'Every Wednesday, Jan 20 – Feb 24',
+    classesCount: 1,
+    popular: false,
+    features: [
+      '1 class every Wednesday, Jan 20 – Feb 24',
+      '20% off ODT socials'
+    ],
+    type: 'cycle_4week'
+  },
+  {
+    id: 'cycle-2',
+    name: 'Tier 2: 6-Week Cycle (2 Classes)',
+    price: 120,
+    tagline: 'Every Wednesday, Jan 20 – Feb 24',
+    classesCount: 2,
+    popular: false,
+    features: [
+      '2 classes every Wednesday, Jan 20 – Feb 24',
+      '20% off ODT socials'
+    ],
+    type: 'cycle_4week'
+  },
+  {
+    id: 'cycle-3',
+    name: 'Tier 3: 6-Week Cycle (3 Classes)',
+    price: 140,
+    tagline: 'Every Wednesday, Jan 20 – Feb 24',
+    classesCount: 3,
+    popular: false,
+    features: [
+      'All 3 classes every Wednesday, Jan 20 – Feb 24',
+      '20% off ODT socials'
+    ],
+    type: 'cycle_4week'
+  },
   {
     id: 'track-skills',
     name: 'Tier 1: Skills & Drills',
@@ -316,7 +358,7 @@ export const FAQ_DATA: FAQItem[] = [
   },
   {
     question: 'How much do bachata classes cost in Tampa?',
-    answer: 'Drop-ins are $15 for 1 class or $25 for 2 (holiday special through Dec 23). Our next 6-week cycle runs Jan 20 to Feb 24, price coming soon.',
+    answer: 'Drop-ins are $15 for 1 class or $25 for 2 (holiday special through Dec 23). Our next 6-week cycle runs Jan 20 to Feb 24: $100 for 1 class a week, $120 for 2, $140 for all 3.',
     category: 'Pricing'
   },
   {

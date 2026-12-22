@@ -35,6 +35,10 @@ export const PRICE_CATALOG = {
   // Current tiers (from Dec 2026): two class-specific tiers.
   'Tier 1: Skills & Drills': 8000,
   'Tier 2: Urban Flow Style': 8000,
+  // 6-week cycle (Jan 20 - Feb 24, 2027), priced by classes per week.
+  'Tier 1: 6-Week Cycle (1 Class)': 10000,
+  'Tier 2: 6-Week Cycle (2 Classes)': 12000,
+  'Tier 3: 6-Week Cycle (3 Classes)': 14000,
   'Private Lesson (10 min)': 1000,
   '1 Class Drop-In': 1500, // Holiday special (through Dec 23) — was 2000
   '2 Class Drop-In': 2500, // Holiday special (through Dec 23) — was 3500
