@@ -40,8 +40,8 @@ export const PRICE_CATALOG = {
   'Tier 2: 6-Week Cycle (2 Classes)': 12000,
   'Tier 3: 6-Week Cycle (3 Classes)': 14000,
   'Private Lesson (10 min)': 1000,
-  '1 Class Drop-In': 1500, // Holiday special (through Dec 23) — was 2000
-  '2 Class Drop-In': 2500, // Holiday special (through Dec 23) — was 3500
+  '1 Class Drop-In': 2000,
+  '2 Class Drop-In': 3500,
   '3 Class Drop-In': 5000,
   'Bachata X1 Monthly': 10000,
   'Bachata X1 Drop-In': 3000,

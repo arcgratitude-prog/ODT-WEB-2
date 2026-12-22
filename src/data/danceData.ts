@@ -274,12 +274,11 @@ export const PASS_OPTIONS: PassOption[] = [
   {
     id: 'dropin-1',
     name: '1 Class Drop-In',
-    price: 15,
-    tagline: 'Holiday special, any 1 Wednesday class',
+    price: 20,
+    tagline: 'Any 1 Wednesday class',
     classesCount: 1,
     popular: false,
     features: [
-      'Holiday drop-in special price',
       'Valid for 1 class of your choice',
       'Digital Ticket on your phone'
     ],
@@ -288,12 +287,11 @@ export const PASS_OPTIONS: PassOption[] = [
   {
     id: 'dropin-2',
     name: '2 Class Drop-In',
-    price: 25,
-    tagline: 'Holiday special, any 2 Wednesday classes',
+    price: 35,
+    tagline: 'Any 2 Wednesday classes',
     classesCount: 2,
     popular: false,
     features: [
-      'Holiday drop-in special price',
       'Valid for 2 classes of your choice',
       'Flexible drop-in attendance',
       'Digital Ticket on your phone'
@@ -370,7 +368,7 @@ export const FAQ_DATA: FAQItem[] = [
   },
   {
     question: 'How much do bachata classes cost in Tampa?',
-    answer: 'Drop-ins are $15 for 1 class or $25 for 2 (holiday special through Dec 23), and $50 for all 3. Our next 6-week cycle runs Jan 20 to Feb 24: $100 for 1 class a week, $120 for 2, $140 for all 3.',
+    answer: 'Drop-ins are $20 for 1 class, $35 for 2 and $50 for all 3. Our next 6-week cycle runs Jan 20 to Feb 24: $100 for 1 class a week, $120 for 2, $140 for all 3.',
     category: 'Pricing'
   },
   {
