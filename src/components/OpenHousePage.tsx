@@ -111,6 +111,14 @@ export function OpenHousePage() {
           ))}
         </div>
 
+        {/* Open house exclusive */}
+        <div className="mt-6 rounded-2xl p-4 text-white" style={{ background: RED }}>
+          <div style={anton} className="text-[22px] uppercase leading-tight">Open house exclusive</div>
+          <p className="mt-1.5 text-[15.5px] leading-snug">
+            Discounted prices on our 6-week class cycles (Jan 20 – Feb 24) are only for people who attend the open house. Come Jan 13 to lock in your discount.
+          </p>
+        </div>
+
         {/* RSVP */}
         <section id="rsvp" className="mt-8 rounded-3xl bg-white p-5 sm:p-6 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.35)] border-t-[6px]" style={{ borderTopColor: RED }}>
           {status === 'done' ? (
