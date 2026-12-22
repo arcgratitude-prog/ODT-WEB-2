@@ -51,7 +51,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
     {
       id: 2,
       image: albinaIsaacImg,
-      tagline: 'NOVEMBER SOCIAL NIGHT',
+      tagline: 'DECEMBER SOCIAL NIGHT',
       title: 'Bachata Invasion ($12)',
       subtitle: 'Friday, December 18th @ Dance Factory Tampa • 8 PM Class by Albina & Isaac + 9 PM - 1 AM Social with Mambo Tribe!',
       location: 'Dance Factory Tampa',

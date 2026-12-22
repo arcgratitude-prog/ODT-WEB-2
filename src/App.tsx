@@ -19,6 +19,8 @@ import { AdminCheckIn } from './components/AdminCheckIn';
 import { AdminMembers } from './components/AdminMembers';
 import { InAppBrowserNotice } from './components/InAppBrowserNotice';
 import { DigitalPassPage } from './components/DigitalPassPage';
+import { AdminRsvps } from './components/AdminRsvps';
+import { OpenHousePage } from './components/OpenHousePage';
 import { TicketPass } from './types';
 
 export default function App() {
@@ -49,7 +51,7 @@ export default function App() {
   const [showGate, setShowGate] = useState<boolean>(() => !deepLinkTab && pathPage() === null);
   const [savedPasses, setSavedPasses] = useState<TicketPass[]>([]);
   const [isBookingOpen, setIsBookingOpen] = useState<boolean>(false);
-  const [bookingPassTypeId, setBookingPassTypeId] = useState<string>('social-locura-door');
+  const [bookingPassTypeId, setBookingPassTypeId] = useState<string>('social-invasion-10');
   const [bookingClassTimes, setBookingClassTimes] = useState<string[]>([]);
   const [bookingQuantity, setBookingQuantity] = useState<number>(1);
   const [isSavedPassesOpen, setIsSavedPassesOpen] = useState<boolean>(false);
@@ -215,6 +217,12 @@ export default function App() {
     const search = window.location.search.toLowerCase();
     if (path === '/checkin' || search.includes('admin=checkin')) {
       return <AdminCheckIn />;
+    }
+    if (path === '/rsvps' || path === '/rsvp') {
+      return <AdminRsvps />;
+    }
+    if (path === '/openhouse' || path === '/open-house') {
+      return <OpenHousePage />;
     }
     if (path === '/members' || search.includes('admin=members')) {
       return <AdminMembers />;

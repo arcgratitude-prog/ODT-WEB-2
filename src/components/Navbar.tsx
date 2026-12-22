@@ -101,6 +101,28 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </nav>
 
+      {/* Phone tabs — the two things people come for, always one tap away
+          right under the logo (on desktop they're already in the link row). */}
+      <div className="md:hidden px-4 pb-2">
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white/[0.06] border border-white/10">
+          {([
+            { page: 'social' as const, label: 'Socials', active: 'bg-gradient-to-r from-pink-500 via-fuchsia-500 to-purple-600 shadow-lg shadow-fuchsia-500/30' },
+            { page: 'home' as const, label: 'Classes', active: 'bg-gradient-to-r from-red-700 to-red-500 shadow-lg shadow-red-600/30' },
+          ]).map((t) => (
+            <button
+              key={t.page}
+              onClick={() => go(t.page)}
+              id={`top-tab-${t.page}`}
+              className={`h-9 rounded-xl text-sm font-black uppercase tracking-wide transition-all ${
+                currentPage === t.page ? `${t.active} text-white` : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Mobile menu */}
       {menuOpen && (
         <div className="md:hidden border-t border-white/10 bg-[#0a0a0c] px-4 py-2 flex flex-col">
