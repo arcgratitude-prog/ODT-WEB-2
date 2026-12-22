@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
-import { PASS_OPTIONS, CLASSES_DATA } from '../../data/danceData';
+import { PASS_OPTIONS, CLASSES_DATA, FOUNDATIONS_CLASS } from '../../data/danceData';
 import { LESSON_DATES, SLOT_COUNT, slotLabel, slotTimeText, dateChipText, isSlotPast } from '../../utils/privateLessons';
 
 interface PassesSectionProps {
@@ -99,9 +99,16 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
               </div>
 
               <p className="mt-5 text-[10px] font-mono uppercase tracking-[0.3em] text-white/50">
-                {dropIn.classesCount === 1 ? 'Pick your class' : 'You get both'}
+                {dropIn.classesCount === 1 ? 'Pick your class' : 'You get these two'}
               </p>
               <div className="mt-2 space-y-2">
+                <div className="w-full flex items-center gap-4 rounded-2xl p-4 border border-white/8 bg-black/10 opacity-60">
+                  <span className="font-anton text-2xl text-[#2ee8ff] w-16 shrink-0 whitespace-nowrap">{shortTime(FOUNDATIONS_CLASS.time)}</span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-white font-semibold">{FOUNDATIONS_CLASS.title}</span>
+                    <span className="block text-xs text-white/70">{FOUNDATIONS_CLASS.level} · {FOUNDATIONS_CLASS.status}</span>
+                  </span>
+                </div>
                 {CLASSES_DATA.map((c) => {
                   const on = picked.includes(c.id);
                   return (
@@ -133,6 +140,11 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
 
           {mode === 'tier' && (
             <div className="grid gap-3 sm:grid-cols-2">
+              <div className="odt-glass rounded-3xl p-5 sm:p-6 sm:col-span-2 opacity-70">
+                <h3 className="font-anton uppercase text-3xl text-white leading-none">{FOUNDATIONS_CLASS.title}</h3>
+                <p className="mt-2 text-sm text-white/70">{FOUNDATIONS_CLASS.time} · {FOUNDATIONS_CLASS.level}</p>
+                <p className="mt-3 text-sm font-semibold text-[#2ee8ff]">{FOUNDATIONS_CLASS.status}</p>
+              </div>
               {tiers.map((p) => {
                 const cls = CLASSES_DATA.find((c) => c.id === TIER_CLASS[p.id]);
                 return (
@@ -140,7 +152,7 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#2ee8ff]">{p.name.split(':')[0]}</p>
-                        <h3 className="mt-1 font-anton uppercase text-3xl text-white leading-none">{p.name.split(':')[1]?.trim() ?? p.name}</h3>
+                        <h3 className="mt-1 font-anton uppercase text-3xl text-white leading-none">{cls?.title ?? p.name}</h3>
                         {cls && <p className="mt-2 text-sm text-white/60">{cls.time} · {cls.level}</p>}
                       </div>
                       <span className="font-anton text-4xl text-white shrink-0">${p.price}</span>

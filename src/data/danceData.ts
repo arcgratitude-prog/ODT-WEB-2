@@ -27,7 +27,7 @@ export const CLASSES_DATA: ClassItem[] = [
   {
     id: 'skills-drills',
     time: '8:00 PM - 9:00 PM',
-    title: 'Skills and Drills',
+    title: 'Skills & Drills',
     level: 'Open Level',
     tag: 'Technique & Styling',
     description: 'An all-levels training hour focused on solo movement, refining lead & follow technique, and footwork that translates directly to the social dance floor.',
@@ -44,7 +44,7 @@ export const CLASSES_DATA: ClassItem[] = [
   {
     id: 'urban-flow',
     time: '9:00 PM - 10:00 PM',
-    title: 'Urban Flow Partnerwork',
+    title: 'Urban Flow Partner Work',
     level: 'Intermediate',
     tag: 'Sensual & Combinations',
     description: 'A progressive intermediate course blending traditional and modern bachata — refining technique, musical creativity, and footwork into effortless flow.',
@@ -59,6 +59,15 @@ export const CLASSES_DATA: ClassItem[] = [
     iconName: 'Flame'
   }
 ];
+
+// The 7 PM beginner class. Shown in Book & Pay but not sellable until Antonio
+// sets its price; then it needs a pass here and in api/_lib/priceCatalog.js.
+export const FOUNDATIONS_CLASS = {
+  time: '7:00 PM - 8:00 PM',
+  title: 'Bachata Foundations',
+  level: 'Beginner',
+  status: 'Price coming soon'
+};
 
 // 7:00-8:00 PM Wednesday is NOT a ticketed class: it's a free practice
 // social, with optional 10-minute private lessons ($10 each) booked by slot
@@ -202,11 +211,11 @@ export const PASS_OPTIONS: PassOption[] = [
     id: 'track-urbanflow',
     name: 'Tier 2: Urban Flow Style',
     price: 80,
-    tagline: 'Urban Flow Partnerwork every Wednesday for 4 weeks.',
+    tagline: 'Urban Flow Partner Work every Wednesday for 4 weeks.',
     classesCount: 4,
     popular: false,
     features: [
-      '4 weeks of Urban Flow Partnerwork (9:00-10:00 PM)',
+      '4 weeks of Urban Flow Partner Work (9:00-10:00 PM)',
       'Free practice time every Wednesday (7:00-8:00 PM)',
       'Access to our monthly Lab Night Practice Social',
       '20% off ODT socials',
