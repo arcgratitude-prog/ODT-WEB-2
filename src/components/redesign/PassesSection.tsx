@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { PASS_OPTIONS, CLASSES_DATA, FOUNDATIONS_CLASS, CYCLE } from '../../data/danceData';
+import type { PassOption } from '../../types';
 import { LESSON_DATES, SLOT_COUNT, slotLabel, slotTimeText, dateChipText, isSlotPast } from '../../utils/privateLessons';
 
 interface PassesSectionProps {
@@ -11,12 +12,12 @@ interface PassesSectionProps {
 type Mode = 'dropin' | 'tier' | 'private';
 
 // All three Wednesday classes, in order.
-const CYCLE_CLASSES = [FOUNDATIONS_CLASS, ...CLASSES_DATA];
+const WEDNESDAY_CLASSES = [FOUNDATIONS_CLASS, ...CLASSES_DATA];
 
 const classTimes = (ids: string[]) =>
   ids
-    .map((id) => CYCLE_CLASSES.find((c) => c.id === id))
-    .filter((c): c is (typeof CYCLE_CLASSES)[number] => Boolean(c))
+    .map((id) => WEDNESDAY_CLASSES.find((c) => c.id === id))
+    .filter((c): c is (typeof WEDNESDAY_CLASSES)[number] => Boolean(c))
     .map((c) => `${c.time} (${c.title})`);
 
 const shortTime = (range: string) => range.split('-')[0].replace(':00', '').trim();
@@ -27,27 +28,7 @@ const shortTime = (range: string) => range.split('-')[0].replace(':00', '').trim
 export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBooking }) => {
   const [mode, setMode] = useState<Mode>('dropin');
   const dropIns = PASS_OPTIONS.filter((p) => p.id.startsWith('dropin-'));
-  const [dropInId, setDropInId] = useState(dropIns[0]?.id ?? 'dropin-1');
-  const [picked, setPicked] = useState<string[]>([]);
-  const dropIn = dropIns.find((p) => p.id === dropInId) ?? dropIns[0];
-
-  // 6-week cycle: tap 1-3 classes, the matching pass sets the price.
   const cyclePasses = PASS_OPTIONS.filter((p) => p.id.startsWith('cycle-'));
-  const [cyclePicked, setCyclePicked] = useState<string[]>([]);
-  const cyclePass = cyclePasses.find((p) => p.classesCount === cyclePicked.length);
-  const cycleOver = new Date() > new Date(CYCLE.endsAt);
-
-  // A 2-class drop-in always means both classes.
-  useEffect(() => {
-    if (dropIn?.classesCount === 2) setPicked(CLASSES_DATA.map((c) => c.id));
-    else setPicked((p) => p.slice(0, 1));
-  }, [dropInId]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const togglePick = (id: string) => {
-    if (!dropIn) return;
-    if (dropIn.classesCount === 1) setPicked([id]);
-  };
-  const ready = dropIn && picked.length === dropIn.classesCount;
 
   const modes: { id: Mode; label: string; sub: string }[] = [
     { id: 'dropin', label: 'Drop in', sub: `from $${Math.min(...dropIns.map((p) => p.price))}` },
@@ -82,105 +63,26 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
           transition={{ duration: 0.3 }}
           className="mt-5"
         >
-          {mode === 'dropin' && dropIn && (
-            <div className="odt-glass rounded-3xl p-5 sm:p-6">
-              <p className="text-sm text-white/70">{dropIn.tagline}</p>
-
-              <p className="mt-5 text-[10px] font-mono uppercase tracking-[0.3em] text-white/50">How many classes</p>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {dropIns.map((p) => (
-                  <button
-                    key={p.id}
-                    onClick={() => setDropInId(p.id)}
-                    className={`rounded-2xl p-4 text-left border transition-colors ${p.id === dropInId ? 'border-[#ff2e93] bg-[#ff2e93]/12' : 'border-white/12 bg-black/20'}`}
-                  >
-                    <span className="block font-anton text-4xl text-white">${p.price}</span>
-                    <span className="block text-sm text-white/75 mt-1">{p.classesCount} class{p.classesCount > 1 ? 'es' : ''}</span>
-                  </button>
-                ))}
-              </div>
-
-              <p className="mt-5 text-[10px] font-mono uppercase tracking-[0.3em] text-white/50">
-                {dropIn.classesCount === 1 ? 'Pick your class' : 'You get these two'}
-              </p>
-              <div className="mt-2 space-y-2">
-                <div className="w-full flex items-center gap-4 rounded-2xl p-4 border border-white/8 bg-black/10 opacity-60">
-                  <span className="font-anton text-2xl text-[#2ee8ff] w-16 shrink-0 whitespace-nowrap">{shortTime(FOUNDATIONS_CLASS.time)}</span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-white font-semibold">{FOUNDATIONS_CLASS.title}</span>
-                    <span className="block text-xs text-white/70">{FOUNDATIONS_CLASS.level} · {FOUNDATIONS_CLASS.status}</span>
-                  </span>
-                </div>
-                {CLASSES_DATA.map((c) => {
-                  const on = picked.includes(c.id);
-                  return (
-                    <button
-                      key={c.id}
-                      onClick={() => togglePick(c.id)}
-                      className={`w-full flex items-center gap-4 rounded-2xl p-4 border text-left transition-colors ${on ? 'border-[#ff2e93] bg-[#ff2e93]/12' : 'border-white/12 bg-black/20'}`}
-                    >
-                      <span className="font-anton text-2xl text-[#2ee8ff] w-16 shrink-0 whitespace-nowrap">{shortTime(c.time)}</span>
-                      <span className="flex-1 min-w-0">
-                        <span className="block text-white font-semibold">{c.title}</span>
-                        <span className="block text-xs text-white/55">{c.level}</span>
-                      </span>
-                      <span className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${on ? 'bg-[#ff2e93] border-[#ff2e93]' : 'border-white/30'}`}>
-                        {on && <Check className="w-4 h-4 text-white" />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <BookButton
-                disabled={!ready}
-                label={ready ? `Book · $${dropIn.price}` : 'Pick a class to continue'}
-                onClick={() => onOpenDropInBooking(dropIn.id, classTimes(picked))}
-              />
-            </div>
+          {mode === 'dropin' && (
+            <ClassPicker
+              title="One night"
+              detail="Come on a Wednesday. Pay for just that night."
+              passes={dropIns}
+              bookLabel="Book"
+              showFoundationsStart
+              onBook={onOpenDropInBooking}
+            />
           )}
 
           {mode === 'tier' && (
-            <div className="odt-glass rounded-3xl p-5 sm:p-6">
-              <h3 className="font-anton uppercase text-3xl text-white">6-week cycle</h3>
-              <p className="mt-1 text-sm text-white/70">Every Wednesday, {CYCLE.dates}.</p>
-              <p className="mt-5 text-[10px] font-mono uppercase tracking-[0.3em] text-white/50">Tap the classes you want</p>
-              <div className="mt-2 space-y-2">
-                {CYCLE_CLASSES.map((c) => {
-                  const on = cyclePicked.includes(c.id);
-                  return (
-                    <button
-                      key={c.id}
-                      onClick={() => setCyclePicked((p) => (on ? p.filter((id) => id !== c.id) : [...p, c.id]))}
-                      aria-pressed={on}
-                      className={`w-full flex items-center gap-4 rounded-2xl p-4 border text-left transition-colors ${on ? 'border-[#ff2e93] bg-[#ff2e93]/12' : 'border-white/12 bg-black/20'}`}
-                    >
-                      <span className="font-anton text-2xl text-[#2ee8ff] w-16 shrink-0 whitespace-nowrap">{shortTime(c.time)}</span>
-                      <span className="flex-1 min-w-0">
-                        <span className="block text-white font-semibold">{c.title}</span>
-                        <span className="block text-xs text-white/70">{c.level}</span>
-                      </span>
-                      <span className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${on ? 'bg-[#ff2e93] border-[#ff2e93]' : 'border-white/30'}`}>
-                        {on && <Check className="w-4 h-4 text-white" />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                {cyclePasses.map((p) => (
-                  <div key={p.id} className={`rounded-2xl py-3 border ${p.id === cyclePass?.id ? 'border-[#ff2e93] bg-[#ff2e93]/12' : 'border-white/12'}`}>
-                    <span className="block font-anton text-2xl text-white">${p.price}</span>
-                    <span className="block text-xs text-white/70">{p.classesCount} class{p.classesCount > 1 ? 'es' : ''}</span>
-                  </div>
-                ))}
-              </div>
-              <BookButton
-                disabled={!cyclePass || cycleOver}
-                label={cycleOver ? 'Next cycle coming soon' : cyclePass ? `Book 6 weeks · $${cyclePass.price}` : 'Pick a class to continue'}
-                onClick={() => cyclePass && onOpenDropInBooking(cyclePass.id, classTimes(CYCLE_CLASSES.filter((c) => cyclePicked.includes(c.id)).map((c) => c.id)))}
-              />
-            </div>
+            <ClassPicker
+              title="6-week cycle"
+              detail={`Every Wednesday, ${CYCLE.dates}.`}
+              passes={cyclePasses}
+              bookLabel="Book 6 weeks"
+              closedLabel={new Date() > new Date(CYCLE.endsAt) ? 'Next cycle coming soon' : undefined}
+              onBook={onOpenDropInBooking}
+            />
           )}
 
           {mode === 'private' && (
@@ -193,6 +95,64 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
         </motion.div>
       </AnimatePresence>
     </section>
+  );
+};
+
+// Tap 1-3 classes; the pass for that many classes sets the price.
+const ClassPicker: React.FC<{
+  title: string;
+  detail: string;
+  passes: PassOption[];
+  bookLabel: string;
+  closedLabel?: string;
+  showFoundationsStart?: boolean;
+  onBook: (passTypeId: string, classTimes: string[]) => void;
+}> = ({ title, detail, passes, bookLabel, closedLabel, showFoundationsStart, onBook }) => {
+  const [picked, setPicked] = useState<string[]>([]);
+  const pass = passes.find((p) => p.classesCount === picked.length);
+  const foundationsNote = showFoundationsStart && new Date() < new Date(CYCLE.startsAt) ? ` · ${FOUNDATIONS_CLASS.note}` : '';
+
+  return (
+    <div className="odt-glass rounded-3xl p-5 sm:p-6">
+      <h3 className="font-anton uppercase text-3xl text-white">{title}</h3>
+      <p className="mt-1 text-sm text-white/70">{detail}</p>
+      <p className="mt-5 text-[10px] font-mono uppercase tracking-[0.3em] text-white/50">Tap the classes you want</p>
+      <div className="mt-2 space-y-2">
+        {WEDNESDAY_CLASSES.map((c) => {
+          const on = picked.includes(c.id);
+          return (
+            <button
+              key={c.id}
+              onClick={() => setPicked((p) => (on ? p.filter((id) => id !== c.id) : [...p, c.id]))}
+              aria-pressed={on}
+              className={`w-full flex items-center gap-4 rounded-2xl p-4 border text-left transition-colors ${on ? 'border-[#ff2e93] bg-[#ff2e93]/12' : 'border-white/12 bg-black/20'}`}
+            >
+              <span className="font-anton text-2xl text-[#2ee8ff] w-16 shrink-0 whitespace-nowrap">{shortTime(c.time)}</span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-white font-semibold">{c.title}</span>
+                <span className="block text-xs text-white/70">{c.level}{c.id === FOUNDATIONS_CLASS.id ? foundationsNote : ''}</span>
+              </span>
+              <span className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${on ? 'bg-[#ff2e93] border-[#ff2e93]' : 'border-white/30'}`}>
+                {on && <Check className="w-4 h-4 text-white" />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+        {passes.map((p) => (
+          <div key={p.id} className={`rounded-2xl py-3 border ${p.id === pass?.id ? 'border-[#ff2e93] bg-[#ff2e93]/12' : 'border-white/12'}`}>
+            <span className="block font-anton text-2xl text-white">${p.price}</span>
+            <span className="block text-xs text-white/70">{p.classesCount} class{p.classesCount > 1 ? 'es' : ''}</span>
+          </div>
+        ))}
+      </div>
+      <BookButton
+        disabled={!pass || Boolean(closedLabel)}
+        label={closedLabel ?? (pass ? `${bookLabel} · $${pass.price}` : 'Pick a class to continue')}
+        onClick={() => pass && onBook(pass.id, classTimes(WEDNESDAY_CLASSES.filter((c) => picked.includes(c.id)).map((c) => c.id)))}
+      />
+    </div>
   );
 };
 

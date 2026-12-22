@@ -64,16 +64,16 @@ export const CLASSES_DATA: ClassItem[] = [
 // defined for past buyers but are no longer offered.
 // For the next cycle, update the dates here, in the cycle-* passes below,
 // in api/_lib/cycle.js and in api/_lib/notify.js.
-export const CYCLE = { dates: 'Jan 20 – Feb 24', starts: 'Jan 20', endsAt: '2027-02-25T04:59:59Z' };
+export const CYCLE = { dates: 'Jan 20 – Feb 24', startsAt: '2027-01-20T05:00:00Z', endsAt: '2027-02-25T04:59:59Z' };
 
-// The 7 PM beginner class. Sold as part of the 6-week cycle; not sold as
-// a drop-in until Antonio sets that price.
+// The 7 PM beginner class. It starts with the cycle on Jan 20 (7 PM is
+// free practice before then).
 export const FOUNDATIONS_CLASS = {
   id: 'foundations',
   time: '7:00 PM - 8:00 PM',
   title: 'Bachata Foundations',
   level: 'Beginner',
-  status: 'Drop-in price coming soon'
+  note: 'starts Jan 20'
 };
 
 // 7:00-8:00 PM Wednesday is NOT a ticketed class: it's a free practice
@@ -275,13 +275,12 @@ export const PASS_OPTIONS: PassOption[] = [
     id: 'dropin-1',
     name: '1 Class Drop-In',
     price: 15,
-    tagline: 'Holiday Special — pick Skills & Drills or Urban Flow',
+    tagline: 'Holiday special, any 1 Wednesday class',
     classesCount: 1,
     popular: false,
     features: [
       'Holiday drop-in special price',
       'Valid for 1 class of your choice',
-      'Choose the 8PM or 9PM session',
       'Digital Ticket on your phone'
     ],
     type: 'drop_in_1'
@@ -290,16 +289,29 @@ export const PASS_OPTIONS: PassOption[] = [
     id: 'dropin-2',
     name: '2 Class Drop-In',
     price: 25,
-    tagline: 'Holiday Special — both Wednesday classes',
+    tagline: 'Holiday special, any 2 Wednesday classes',
     classesCount: 2,
     popular: false,
     features: [
       'Holiday drop-in special price',
-      'Valid for both classes: 8PM Skills & Drills + 9PM Urban Flow',
+      'Valid for 2 classes of your choice',
       'Flexible drop-in attendance',
       'Digital Ticket on your phone'
     ],
     type: 'drop_in_2'
+  },
+  {
+    id: 'dropin-3',
+    name: '3 Class Drop-In',
+    price: 50,
+    tagline: 'All 3 Wednesday classes in one night',
+    classesCount: 3,
+    popular: false,
+    features: [
+      'Foundations, Skills & Drills and Urban Flow Partner Work',
+      'Digital Ticket on your phone'
+    ],
+    type: 'drop_in_full'
   }
 ];
 
@@ -358,7 +370,7 @@ export const FAQ_DATA: FAQItem[] = [
   },
   {
     question: 'How much do bachata classes cost in Tampa?',
-    answer: 'Drop-ins are $15 for 1 class or $25 for 2 (holiday special through Dec 23). Our next 6-week cycle runs Jan 20 to Feb 24: $100 for 1 class a week, $120 for 2, $140 for all 3.',
+    answer: 'Drop-ins are $15 for 1 class or $25 for 2 (holiday special through Dec 23), and $50 for all 3. Our next 6-week cycle runs Jan 20 to Feb 24: $100 for 1 class a week, $120 for 2, $140 for all 3.',
     category: 'Pricing'
   },
   {
