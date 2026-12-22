@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, ArrowDown, ChevronDown, MapPin, Users, Ticket, Smartphone } from 'lucide-react';
-import { CLASSES_DATA, PRACTICE_HOUR, PASS_OPTIONS, STUDIO_INFO } from '../../data/danceData';
+import { ArrowRight, ArrowDown, MapPin } from 'lucide-react';
+import { PRACTICE_HOUR, PASS_OPTIONS, STUDIO_INFO } from '../../data/danceData';
 import { PassesSection } from './PassesSection';
 import { VisitSection, FaqSection } from './InfoSections';
 import { OpenHouseBanner } from './OpenHouseBanner';
@@ -26,29 +26,17 @@ const fadeUp = {
 };
 
 export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropInBooking }) => {
-  const [openId, setOpenId] = useState<string>('');
   const heroRef = useRef<HTMLElement>(null);
   const [showBar, setShowBar] = useState(false);
 
   const cheapest = Math.min(...PASS_OPTIONS.map((p) => p.price));
 
+  // Names and descriptions are Antonio's wording, same as the open house
+  // page. Checkout labels come from CLASSES_DATA and are separate.
   const lineup = [
-    {
-      id: 'practice',
-      time: PRACTICE_HOUR.time,
-      title: 'Free Practice Social',
-      level: 'Free',
-      blurb: PRACTICE_HOUR.note,
-      focus: ['Open floor to practice', '10-minute private lessons, $10'],
-    },
-    ...CLASSES_DATA.map((c) => ({
-      id: c.id,
-      time: c.time,
-      title: c.title,
-      level: c.level,
-      blurb: c.description,
-      focus: c.focus,
-    })),
+    { id: 'foundations', time: PRACTICE_HOUR.time, title: 'Bachata Foundations', blurb: 'Beginner level. Start from zero: steps, timing and connection.' },
+    { id: 'skills-drills', time: '8:00 PM - 9:00 PM', title: 'Skills & Drills', blurb: 'Sharpen your basics with focused drills.' },
+    { id: 'urban-flow', time: '9:00 PM - 10:00 PM', title: 'Urban Flow Partner Work', blurb: 'Intermediate. Put it together with a partner.' },
   ];
 
   // Sticky "Book a class" bar on phones: shows after the hero scrolls away,
@@ -112,7 +100,7 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
           {/* Glass time strip */}
           <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.2 }} className="mt-6 odt-glass rounded-2xl grid grid-cols-3 divide-x divide-white/10">
             {lineup.map((l) => (
-              <button key={l.id} onClick={() => { setOpenId(l.id); scrollToId('lineup'); }} className="px-3 py-3 text-left">
+              <button key={l.id} onClick={() => scrollToId('lineup')} className="px-3 py-3 text-left">
                 <span className="block font-anton text-2xl text-white">{shortTime(l.time)}</span>
                 <span className="block text-[10px] leading-tight uppercase tracking-wider text-white/65 mt-1">{l.title}</span>
               </button>
@@ -134,69 +122,13 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
         </motion.div>
 
         <div className="mt-8 space-y-3">
-          {lineup.map((l, i) => {
-            const isOpen = openId === l.id;
-            return (
-              <motion.div key={l.id} {...fadeUp} transition={{ ...fadeUp.transition, delay: i * 0.06 }} className="odt-glass rounded-3xl overflow-hidden">
-                <button onClick={() => setOpenId(isOpen ? '' : l.id)} className="w-full flex items-center gap-4 p-5 text-left">
-                  <span className="font-anton text-3xl text-[#2ee8ff] w-[4.5rem] shrink-0 whitespace-nowrap">{shortTime(l.time)}</span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block font-anton uppercase text-2xl text-white leading-none">{l.title}</span>
-                    <span className="mt-2 inline-block text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full border border-white/20 text-white/70">
-                      {l.level}
-                    </span>
-                  </span>
-                  <ChevronDown className={`w-5 h-5 text-white/60 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <div className="px-5 pb-5 pl-5 sm:pl-[6.5rem] space-y-3">
-                        <p className="text-sm text-white/75 leading-relaxed">{l.blurb}</p>
-                        <ul className="space-y-1.5">
-                          {l.focus.map((f) => (
-                            <li key={f} className="text-sm text-white/85 flex gap-2">
-                              <span className="text-[#2ee8ff]">—</span>
-                              {f}
-                            </li>
-                          ))}
-                        </ul>
-                        <button onClick={() => scrollToId('passes')} className="text-sm font-semibold text-[#2ee8ff] inline-flex items-center gap-1">
-                          {l.id === 'practice' ? 'Book a private lesson' : 'Book this class'} <ArrowRight className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section className="px-5 pb-6 max-w-5xl mx-auto">
-        <motion.h2 {...fadeUp} className="font-anton uppercase text-5xl text-[#f5efe8]">
-          Three steps <span className="text-outline">to the floor</span>
-        </motion.h2>
-        <div className="mt-6 flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0">
-          {[
-            { n: '1', icon: Ticket, t: 'Pick a pass', d: 'Drop in for one night or grab a 4-week tier.' },
-            { n: '2', icon: Smartphone, t: 'Pay on your phone', d: 'Your ticket lands in your email and on this site.' },
-            { n: '3', icon: Users, t: 'Show up & dance', d: 'Show your pass at the door. No partner needed.' },
-          ].map((s) => (
-            <motion.div key={s.n} {...fadeUp} className="odt-glass rounded-3xl p-5 min-w-[78%] sm:min-w-0 snap-start">
-              <div className="flex items-start justify-between">
-                <span className="font-anton text-6xl text-white/90">{s.n}</span>
-                <s.icon className="w-6 h-6 text-[#2ee8ff]" />
-              </div>
-              <h3 className="mt-3 font-anton uppercase text-2xl text-white">{s.t}</h3>
-              <p className="mt-1 text-sm text-white/70">{s.d}</p>
+          {lineup.map((l, i) => (
+            <motion.div key={l.id} {...fadeUp} transition={{ ...fadeUp.transition, delay: i * 0.06 }} className="odt-glass rounded-3xl flex items-center gap-4 p-5">
+              <span className="font-anton text-3xl text-[#2ee8ff] w-[4.5rem] shrink-0 whitespace-nowrap">{shortTime(l.time)}</span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-anton uppercase text-2xl text-white leading-none">{l.title}</span>
+                <span className="block mt-2 text-sm text-white/75 leading-relaxed">{l.blurb}</span>
+              </span>
             </motion.div>
           ))}
         </div>
