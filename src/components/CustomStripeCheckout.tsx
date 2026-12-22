@@ -5,7 +5,8 @@ import {
   useStripe,
   useElements,
 } from '@stripe/react-stripe-js';
-import { loadStripe, PaymentRequest, type StripeCardElement } from '@stripe/stripe-js';
+import type { PaymentRequest, Stripe, StripeCardElement } from '@stripe/stripe-js';
+import { loadStripe } from '@stripe/stripe-js/pure';
 import { Check, CreditCard, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
 import type { CheckoutTheme } from '../types';
 
@@ -14,10 +15,20 @@ import type { CheckoutTheme } from '../types';
 // is never configured. Publishable keys are meant to be public/exposed
 // in frontend code — this isn't a secret — but using an env var means
 // rotating it later is a config change, not a code change + redeploy.
-const stripePromise = loadStripe(
+const STRIPE_KEY =
   import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ||
-  'pk_live_51TVgyc0sK2OeDNeTeiLZtSPCT1Esrjakl3wdToEdsYVEdWt2v5USe0cuaZ3fhkZhFiQoJcL5PTmLUaEp9SezW73O00st5xAx2M'
-);
+  'pk_live_51TVgyc0sK2OeDNeTeiLZtSPCT1Esrjakl3wdToEdsYVEdWt2v5USe0cuaZ3fhkZhFiQoJcL5PTmLUaEp9SezW73O00st5xAx2M';
+
+// Stripe's script is heavy, so it only loads once someone starts booking.
+let stripePromise: Promise<Stripe | null> | null = null;
+export const getStripe = () => {
+  if (!stripePromise) {
+    stripePromise = loadStripe(STRIPE_KEY);
+    // If the phone lost signal, forget the failure so the next open retries.
+    stripePromise.catch(() => { stripePromise = null; });
+  }
+  return stripePromise;
+};
 
 interface CustomStripeCheckoutProps {
   passName: string;
@@ -416,7 +427,7 @@ const InnerCheckoutForm: React.FC<{
 
       {/* Processing overlay */}
       {isProcessing && (
-        <div className="absolute inset-0 rounded-3xl bg-black/70 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-20">
+        <div className="absolute inset-0 rounded-3xl bg-black/80 flex flex-col items-center justify-center gap-3 z-20">
           <Loader2 className={`w-8 h-8 animate-spin ${accent.spinner}`} />
           <span className={`text-[11px] font-semibold uppercase tracking-widest ${accent.spinnerText}`}>
             Confirming Payment...
@@ -531,7 +542,7 @@ export const CustomStripeCheckout: React.FC<CustomStripeCheckoutProps> = ({
   }
 
   return (
-    <Elements stripe={stripePromise}>
+    <Elements stripe={getStripe()}>
       <InnerCheckoutForm
         passName={passName}
         priceInDollars={displayPriceInDollars}

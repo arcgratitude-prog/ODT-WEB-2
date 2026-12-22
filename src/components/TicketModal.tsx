@@ -4,7 +4,7 @@ import confetti from 'canvas-confetti';
 import { CYCLE, PASS_OPTIONS, SOCIAL_PASS_OPTION, SOCIAL_PASS_DOOR_OPTION, BACHATA_INVASION_PASS_OPTION, BOOT_CAMP_PASS_OPTION, LAB_NIGHT_PASS_OPTION, PRIVATE_LESSON_PASS_OPTION, X1_MONTHLY_PASS_OPTION, X1_DROPIN_PASS_OPTION, STUDIO_INFO } from '../data/danceData';
 import { TicketPass, CheckoutTheme } from '../types';
 import { getEventEndsAtISO } from '../utils/eventSchedule';
-import { CustomStripeCheckout } from './CustomStripeCheckout';
+import { CustomStripeCheckout, getStripe } from './CustomStripeCheckout';
 
 interface TicketModalProps {
   isOpen: boolean;
@@ -181,6 +181,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
   // a fresh ticket ID so the webhook can't collide with a previous attempt.
   useEffect(() => {
     if (isOpen) {
+      getStripe(); // start loading Stripe while they fill in their info
       setContactConfirmed(false);
       setQuantity(Math.max(1, initialQuantity));
       setPassword('');
@@ -423,7 +424,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-md animate-fade-in" onClick={() => { if (!contactConfirmed) onClose(); }}>
+    <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-black/80 animate-fade-in" onClick={() => { if (!contactConfirmed) onClose(); }}>
       <div
         onClick={(e) => e.stopPropagation()}
         role="dialog"
@@ -431,7 +432,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
         className="relative w-full sm:max-w-md odt-glass-strong rounded-t-[32px] sm:rounded-[32px] max-h-[92svh] overflow-y-auto overscroll-contain pb-[max(env(safe-area-inset-bottom),1.25rem)] animate-scale-up"
       >
         {/* Sheet header */}
-        <div className="sticky top-0 z-10 bg-[#0e0c0c]/90 backdrop-blur-xl px-5 pt-3 pb-4 border-b border-white/10">
+        <div className="sticky top-0 z-10 bg-[#0e0c0c] px-5 pt-3 pb-4 border-b border-white/10">
           <div className="mx-auto w-10 h-1.5 rounded-full bg-white/20 sm:hidden" />
           <div className="mt-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-1.5">

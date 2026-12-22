@@ -1,4 +1,4 @@
-import openHouseFlyer from '../assets/images/urban/openhouse-flyer.jpg';
+import openHouseFlyer from '../assets/images/urban/openhouse-flyer.webp';
 import { OPEN_HOUSE, openHouseIsUpcoming } from './openHouse';
 
 // Everything the Social page shows comes from this list. To open or close

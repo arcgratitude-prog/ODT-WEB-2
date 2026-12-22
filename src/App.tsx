@@ -1,27 +1,36 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { EntryGate, SitePage } from './components/redesign/EntryGate';
 import { GlassHeader } from './components/redesign/GlassHeader';
 import { ClassPage } from './components/redesign/ClassPage';
 import { SocialPage } from './components/redesign/SocialPage';
-import { BachataX1Page } from './components/BachataX1Page';
 import { SiteFooter as Footer } from './components/redesign/InfoSections';
-import { PolicyPage } from './components/PolicyPage';
-import { ResetPasswordPage } from './components/ResetPasswordPage';
-import { TicketModal } from './components/TicketModal';
-import { SavedPassesDrawer } from './components/SavedPassesDrawer';
-import { CalendarPage } from './components/CalendarPage';
-import { ReviewPage } from './components/ReviewPage';
-import { ReferralProgramSection } from './components/ReferralProgramSection';
-import { InstagramStoryModal } from './components/InstagramStoryModal';
-import { StudentPortalModal } from './components/StudentPortalModal';
-import { AdminCheckIn } from './components/AdminCheckIn';
-import { AdminMembers } from './components/AdminMembers';
 import { InAppBrowserNotice } from './components/InAppBrowserNotice';
-import { DigitalPassPage } from './components/DigitalPassPage';
-import { AdminRsvps } from './components/AdminRsvps';
-import { OpenHousePage } from './components/OpenHousePage';
 import { TicketPass } from './types';
+
+// Everything below downloads only when it is opened, so the Social and Class
+// pages stay light on phones.
+const loadTicketModal = () => import('./components/TicketModal');
+const TicketModal = lazy(() => loadTicketModal().then((m) => ({ default: m.TicketModal })));
+const SavedPassesDrawer = lazy(() => import('./components/SavedPassesDrawer').then((m) => ({ default: m.SavedPassesDrawer })));
+const StudentPortalModal = lazy(() => import('./components/StudentPortalModal').then((m) => ({ default: m.StudentPortalModal })));
+const BachataX1Page = lazy(() => import('./components/BachataX1Page').then((m) => ({ default: m.BachataX1Page })));
+const CalendarPage = lazy(() => import('./components/CalendarPage').then((m) => ({ default: m.CalendarPage })));
+const ReviewPage = lazy(() => import('./components/ReviewPage').then((m) => ({ default: m.ReviewPage })));
+const ReferralProgramSection = lazy(() => import('./components/ReferralProgramSection').then((m) => ({ default: m.ReferralProgramSection })));
+const PolicyPage = lazy(() => import('./components/PolicyPage').then((m) => ({ default: m.PolicyPage })));
+const ResetPasswordPage = lazy(() => import('./components/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })));
+const DigitalPassPage = lazy(() => import('./components/DigitalPassPage').then((m) => ({ default: m.DigitalPassPage })));
+const OpenHousePage = lazy(() => import('./components/OpenHousePage').then((m) => ({ default: m.OpenHousePage })));
+const AdminCheckIn = lazy(() => import('./components/AdminCheckIn').then((m) => ({ default: m.AdminCheckIn })));
+const AdminMembers = lazy(() => import('./components/AdminMembers').then((m) => ({ default: m.AdminMembers })));
+const AdminRsvps = lazy(() => import('./components/AdminRsvps').then((m) => ({ default: m.AdminRsvps })));
+
+const Loading = () => (
+  <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80" role="status" aria-label="Loading">
+    <div className="w-9 h-9 rounded-full border-2 border-white/20 border-t-[#ff2e93] animate-spin" />
+  </div>
+);
 
 export default function App() {
   // Direct links to a specific social event: officialdancetheory.com/locura
@@ -57,8 +66,15 @@ export default function App() {
   const [isSavedPassesOpen, setIsSavedPassesOpen] = useState<boolean>(false);
   const [isStudentPortalOpen, setIsStudentPortalOpen] = useState<boolean>(false);
   const [isPolicyOpen, setIsPolicyOpen] = useState<boolean>(false);
-  const [isStoryModalOpen, setIsStoryModalOpen] = useState<boolean>(false);
-  const mainRef = React.useRef<HTMLElement>(null);
+
+  // Fetch the checkout quietly once the page has settled, so tapping a buy
+  // button opens it right away. A failure here is fine: it loads on tap.
+  useEffect(() => {
+    if (showGate) return;
+    const t = setTimeout(() => { loadTicketModal().catch(() => {}); }, 2500);
+    return () => clearTimeout(t);
+  }, [showGate]);
+
   const [activeSection, setActiveSection] = useState<string>('schedule');
 
 
@@ -216,16 +232,16 @@ export default function App() {
     const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
     const search = window.location.search.toLowerCase();
     if (path === '/checkin' || search.includes('admin=checkin')) {
-      return <AdminCheckIn />;
+      return <Suspense fallback={<Loading />}><AdminCheckIn /></Suspense>;
     }
     if (path === '/rsvps' || path === '/rsvp') {
-      return <AdminRsvps />;
+      return <Suspense fallback={<Loading />}><AdminRsvps /></Suspense>;
     }
     if (path === '/openhouse' || path === '/open-house') {
-      return <OpenHousePage />;
+      return <Suspense fallback={<Loading />}><OpenHousePage /></Suspense>;
     }
     if (path === '/members' || search.includes('admin=members')) {
-      return <AdminMembers />;
+      return <Suspense fallback={<Loading />}><AdminMembers /></Suspense>;
     }
   }
 
@@ -236,13 +252,13 @@ export default function App() {
     const params = new URLSearchParams(window.location.search);
     const ticketId = params.get('ticket');
     if (ticketId) {
-      return <DigitalPassPage ticketId={ticketId} />;
+      return <Suspense fallback={<Loading />}><DigitalPassPage ticketId={ticketId} /></Suspense>;
     }
     // Password reset — reached via the link in the password reset
     // email, at yoursite.com/?reset=<token>.
     const resetToken = params.get('reset');
     if (resetToken) {
-      return <ResetPasswordPage token={resetToken} />;
+      return <Suspense fallback={<Loading />}><ResetPasswordPage token={resetToken} /></Suspense>;
     }
   }
 
@@ -252,10 +268,7 @@ export default function App() {
     <div className="min-h-screen bg-[#070606] text-slate-100 relative selection:bg-pink-600 selection:text-white overflow-x-hidden">
 
       {/* Background atmosphere */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[30%] left-[-20%] w-[70%] h-[50%] rounded-full bg-fuchsia-900/20 blur-[120px]"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-cyan-700/10 blur-[130px]"></div>
-      </div>
+      <div className="fixed inset-0 pointer-events-none z-0 odt-atmosphere" />
 
       <LayoutGroup>
         <AnimatePresence>
@@ -285,15 +298,11 @@ export default function App() {
         <motion.main
           key={currentPage}
           className="relative z-10"
-          initial={{ clipPath: 'circle(0% at 50% 0%)' }}
-          animate={{ clipPath: 'circle(150% at 50% 0%)' }}
-          transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1], delay: 0.1 }}
-          onAnimationComplete={() => {
-            // Drop the clip once revealed so fixed children (buy bars) are never cut off.
-            if (mainRef.current) mainRef.current.style.clipPath = 'none';
-          }}
-          ref={mainRef}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.35, ease: 'easeOut' }}
         >
+        <Suspense fallback={<div className="min-h-screen" />}>
         {currentPage === 'social' ? (
           <div className="min-h-[80vh]">
             <SocialPage
@@ -343,50 +352,56 @@ export default function App() {
             <Footer onOpenPolicy={() => setIsPolicyOpen(true)} />
           </>
         )}
+        </Suspense>
         </motion.main>
       )}
 
       {/* Digital Pass Ticket Generator Modal */}
-      <TicketModal
-        isOpen={isBookingOpen}
-        onClose={() => setIsBookingOpen(false)}
-        initialPassTypeId={bookingPassTypeId}
-        initialClassTimes={bookingClassTimes}
-        initialQuantity={bookingQuantity}
-        onPassCreated={handlePassCreated}
-      />
+      {isBookingOpen && (
+        <Suspense fallback={<Loading />}>
+          <TicketModal
+            isOpen={isBookingOpen}
+            onClose={() => setIsBookingOpen(false)}
+            initialPassTypeId={bookingPassTypeId}
+            initialClassTimes={bookingClassTimes}
+            initialQuantity={bookingQuantity}
+            onPassCreated={handlePassCreated}
+          />
+        </Suspense>
+      )}
 
       {/* Saved Passes Drawer */}
-      <SavedPassesDrawer
-        isOpen={isSavedPassesOpen}
-        onClose={() => setIsSavedPassesOpen(false)}
-        passes={savedPasses}
-        onRemovePass={handleRemovePass}
-      />
-
-      {/* Instagram Story Modal */}
-      <InstagramStoryModal
-        isOpen={isStoryModalOpen}
-        onClose={() => setIsStoryModalOpen(false)}
-        onOpenBooking={handleOpenBooking}
-      />
+      {isSavedPassesOpen && (
+        <Suspense fallback={<Loading />}>
+          <SavedPassesDrawer
+            isOpen={isSavedPassesOpen}
+            onClose={() => setIsSavedPassesOpen(false)}
+            passes={savedPasses}
+            onRemovePass={handleRemovePass}
+          />
+        </Suspense>
+      )}
 
       {/* Student Account Portal Modal */}
-      <StudentPortalModal
-        isOpen={isStudentPortalOpen}
-        onClose={() => setIsStudentPortalOpen(false)}
-        savedPasses={savedPasses}
-        onBuyPass={() => {
-          goToSitePage('class');
-          setTimeout(() => document.getElementById('passes')?.scrollIntoView({ behavior: 'smooth' }), 400);
-        }}
-      />
+      {isStudentPortalOpen && (
+        <Suspense fallback={<Loading />}>
+          <StudentPortalModal
+            isOpen={isStudentPortalOpen}
+            onClose={() => setIsStudentPortalOpen(false)}
+            savedPasses={savedPasses}
+            onBuyPass={() => {
+              goToSitePage('class');
+              setTimeout(() => document.getElementById('passes')?.scrollIntoView({ behavior: 'smooth' }), 400);
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* Privacy & Refund Policy overlay — reachable from the footer on
           every page */}
       {isPolicyOpen && (
         <div className="fixed inset-0 z-[60] bg-[#0a0a0c] overflow-y-auto">
-          <PolicyPage onBack={() => setIsPolicyOpen(false)} />
+          <Suspense fallback={null}><PolicyPage onBack={() => setIsPolicyOpen(false)} /></Suspense>
         </div>
       )}
 

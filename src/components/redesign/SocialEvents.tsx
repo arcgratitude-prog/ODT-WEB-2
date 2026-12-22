@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, Lock, MapPin, Navigation, Copy, Check, X, ChevronLeft, ChevronRight, Hand, Clock, Plus } from 'lucide-react';
 import { SOCIAL_EVENTS, SocialEvent } from '../../data/socialEvents';
 import { STUDIO_INFO } from '../../data/danceData';
-import wallImg from '../../assets/images/urban/graffiti-alley.jpg';
+import wallImg from '../../assets/images/urban/graffiti-alley.webp';
 
 interface SocialEventsProps {
   initialId?: SocialEvent['id'];
@@ -180,7 +180,7 @@ const EventSheet: React.FC<{ ev: SocialEvent; open: boolean; onClose: () => void
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+        <motion.div className="fixed inset-0 z-[70] bg-black/80 flex items-end sm:items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -194,7 +194,7 @@ const EventSheet: React.FC<{ ev: SocialEvent; open: boolean; onClose: () => void
             <div className="overflow-y-auto overscroll-contain">
               <div className="relative">
                 {ev.flyer ? <img src={ev.flyer} alt={`${ev.name} flyer`} className="w-full h-auto block" /> : <div className="h-16" />}
-                <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 w-11 h-11 rounded-full bg-black/60 backdrop-blur flex items-center justify-center text-white">
+                <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 w-11 h-11 rounded-full bg-black/70 flex items-center justify-center text-white">
                   <X className="w-5 h-5" />
                 </button>
               </div>

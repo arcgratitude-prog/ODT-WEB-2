@@ -5,9 +5,8 @@ import { NO_CLASS, noClassThisWeek, PRACTICE_HOUR, PASS_OPTIONS, STUDIO_INFO } f
 import { NoClassNote, PassesSection } from './PassesSection';
 import { VisitSection, FaqSection } from './InfoSections';
 import { OpenHouseBanner } from './OpenHouseBanner';
-import soloImg from '../../assets/images/urban/solo.jpg';
-import classImg from '../../assets/images/urban/classwide.jpg';
-import streaksImg from '../../assets/images/urban/streaks.jpg';
+import heroImg from '../../assets/images/urban/class-hero.webp';
+import classImg from '../../assets/images/urban/classwide.webp';
 
 interface ClassPageProps {
   onOpenBooking: (passTypeId?: string, quantity?: number) => void;
@@ -67,9 +66,8 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
   return (
     <div>
       {/* HERO */}
-      <section ref={heroRef} className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden odt-grain">
-        <img src={soloImg} alt="" className="absolute inset-0 w-full h-full object-cover object-[30%_center] odt-ken hue-pink" />
-        <img src={streaksImg} alt="" className="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-30 odt-drift hue-pink" />
+      <section ref={heroRef} className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden">
+        <img src={heroImg} alt="" className="absolute inset-0 w-full h-full object-cover object-[30%_center] odt-ken" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/10 to-[#070606]" />
 
         <div className="relative px-5 pb-8 pt-28 max-w-5xl mx-auto w-full">
@@ -140,8 +138,8 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
       <PassesSection onOpenDropInBooking={onOpenDropInBooking} />
 
       {/* IMAGE BAND */}
-      <section className="relative h-[70svh] min-h-[420px] overflow-hidden odt-grain">
-        <img src={classImg} alt="Couples dancing urban bachata in class" className="absolute inset-0 w-full h-full object-cover hue-pink" loading="lazy" />
+      <section className="relative h-[70svh] min-h-[420px] overflow-hidden">
+        <img src={classImg} alt="Couples dancing urban bachata in class" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#070606] via-black/30 to-[#070606]/80" />
         <div className="relative h-full flex flex-col justify-end px-5 pb-10 max-w-5xl mx-auto">
           <motion.h2 {...fadeUp} className="font-anton uppercase text-6xl sm:text-8xl text-[#f5efe8] -rotate-[3deg] origin-left">

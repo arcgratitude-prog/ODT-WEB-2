@@ -44,7 +44,7 @@ export const GlassHeader: React.FC<GlassHeaderProps> = ({
   return (
     <>
       <header className="fixed top-0 inset-x-0 z-50 px-3 pt-[max(env(safe-area-inset-top),0.6rem)]">
-        <nav className="odt-glass-strong max-w-3xl mx-auto h-14 rounded-full pl-4 pr-1.5 flex items-center justify-between gap-2">
+        <nav className="odt-glass-strong odt-blur max-w-3xl mx-auto h-14 rounded-full pl-4 pr-1.5 flex items-center justify-between gap-2">
           <button onClick={onLogoClick} className="font-anton text-2xl tracking-wide text-white shrink-0" aria-label="Official Dance Theory home">
             ODT<span className="text-[#ff2e93]">.</span>
           </button>
@@ -94,7 +94,7 @@ export const GlassHeader: React.FC<GlassHeaderProps> = ({
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            className="fixed inset-0 z-[45] bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[45] bg-black/70"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
