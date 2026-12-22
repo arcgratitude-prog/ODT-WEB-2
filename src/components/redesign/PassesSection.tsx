@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
-import { PASS_OPTIONS, CLASSES_DATA, FOUNDATIONS_CLASS } from '../../data/danceData';
+import { PASS_OPTIONS, CLASSES_DATA, FOUNDATIONS_CLASS, CYCLE } from '../../data/danceData';
 import { LESSON_DATES, SLOT_COUNT, slotLabel, slotTimeText, dateChipText, isSlotPast } from '../../utils/privateLessons';
 
 interface PassesSectionProps {
@@ -9,12 +9,6 @@ interface PassesSectionProps {
 }
 
 type Mode = 'dropin' | 'tier' | 'private';
-
-// Tier passes are each tied to one Wednesday class.
-const TIER_CLASS: Record<string, string> = {
-  'track-skills': 'skills-drills',
-  'track-urbanflow': 'urban-flow',
-};
 
 const classTimes = (ids: string[]) =>
   ids
@@ -30,7 +24,6 @@ const shortTime = (range: string) => range.split('-')[0].replace(':00', '').trim
 export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBooking }) => {
   const [mode, setMode] = useState<Mode>('dropin');
   const dropIns = PASS_OPTIONS.filter((p) => p.id.startsWith('dropin-'));
-  const tiers = PASS_OPTIONS.filter((p) => TIER_CLASS[p.id]);
   const [dropInId, setDropInId] = useState(dropIns[0]?.id ?? 'dropin-1');
   const [picked, setPicked] = useState<string[]>([]);
   const dropIn = dropIns.find((p) => p.id === dropInId) ?? dropIns[0];
@@ -47,10 +40,10 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
   };
   const ready = dropIn && picked.length === dropIn.classesCount;
 
-  const modes: { id: Mode; label: string; from: number }[] = [
-    { id: 'dropin', label: 'Drop in', from: Math.min(...dropIns.map((p) => p.price)) },
-    { id: 'tier', label: '4 weeks', from: Math.min(...tiers.map((p) => p.price)) },
-    { id: 'private', label: 'Private', from: 10 },
+  const modes: { id: Mode; label: string; sub: string }[] = [
+    { id: 'dropin', label: 'Drop in', sub: `from $${Math.min(...dropIns.map((p) => p.price))}` },
+    { id: 'tier', label: '6 weeks', sub: `starts ${CYCLE.starts}` },
+    { id: 'private', label: 'Private', sub: 'from $10' },
   ];
 
   return (
@@ -66,7 +59,7 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
           <button key={m.id} onClick={() => setMode(m.id)} className="relative rounded-[20px] py-3 text-center">
             {mode === m.id && <motion.span layoutId="pass-mode" className="absolute inset-0 rounded-[20px] odt-cta" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
             <span className="relative block font-anton uppercase text-xl text-white leading-none">{m.label}</span>
-            <span className={`relative block mt-1 text-[10px] font-mono uppercase tracking-widest ${mode === m.id ? 'text-white/85' : 'text-white/50'}`}>from ${m.from}</span>
+            <span className={`relative block mt-1 text-[10px] font-mono uppercase tracking-widest ${mode === m.id ? 'text-white/85' : 'text-white/50'}`}>{m.sub}</span>
           </button>
         ))}
       </div>
@@ -139,35 +132,21 @@ export const PassesSection: React.FC<PassesSectionProps> = ({ onOpenDropInBookin
           )}
 
           {mode === 'tier' && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="odt-glass rounded-3xl p-5 sm:p-6 sm:col-span-2 opacity-70">
-                <h3 className="font-anton uppercase text-3xl text-white leading-none">{FOUNDATIONS_CLASS.title}</h3>
-                <p className="mt-2 text-sm text-white/70">{FOUNDATIONS_CLASS.time} · {FOUNDATIONS_CLASS.level}</p>
-                <p className="mt-3 text-sm font-semibold text-[#2ee8ff]">{FOUNDATIONS_CLASS.status}</p>
-              </div>
-              {tiers.map((p) => {
-                const cls = CLASSES_DATA.find((c) => c.id === TIER_CLASS[p.id]);
-                return (
-                  <div key={p.id} className="odt-glass rounded-3xl p-5 sm:p-6 flex flex-col">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#2ee8ff]">{p.name.split(':')[0]}</p>
-                        <h3 className="mt-1 font-anton uppercase text-3xl text-white leading-none">{cls?.title ?? p.name}</h3>
-                        {cls && <p className="mt-2 text-sm text-white/60">{cls.time} · {cls.level}</p>}
-                      </div>
-                      <span className="font-anton text-4xl text-white shrink-0">${p.price}</span>
-                    </div>
-                    <ul className="mt-4 space-y-2 flex-1">
-                      {p.features.map((f) => (
-                        <li key={f} className="flex gap-2 text-sm text-white/80">
-                          <Check className="w-4 h-4 text-[#2ee8ff] shrink-0 mt-0.5" /> {f}
-                        </li>
-                      ))}
-                    </ul>
-                    <BookButton label={`Start 4 weeks · $${p.price}`} onClick={() => onOpenDropInBooking(p.id, classTimes([TIER_CLASS[p.id]]))} />
+            <div className="odt-glass rounded-3xl p-5 sm:p-6">
+              <h3 className="font-anton uppercase text-3xl text-white">6-week cycle</h3>
+              <p className="mt-1 text-sm text-white/70">Every Wednesday, {CYCLE.dates}.</p>
+              <div className="mt-4 space-y-2">
+                {[FOUNDATIONS_CLASS, ...CLASSES_DATA].map((c) => (
+                  <div key={c.title} className="flex items-center gap-4 rounded-2xl p-4 border border-white/12 bg-black/20">
+                    <span className="font-anton text-2xl text-[#2ee8ff] w-16 shrink-0 whitespace-nowrap">{shortTime(c.time)}</span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-white font-semibold">{c.title}</span>
+                      <span className="block text-xs text-white/70">{c.level}</span>
+                    </span>
                   </div>
-                );
-              })}
+                ))}
+              </div>
+              <p className="mt-4 text-center font-semibold text-[#2ee8ff]">Sign-up and prices coming soon</p>
             </div>
           )}
 

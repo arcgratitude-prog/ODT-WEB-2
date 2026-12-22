@@ -60,6 +60,12 @@ export const CLASSES_DATA: ClassItem[] = [
   }
 ];
 
+// Classes now run in 6-week cycles. The old 4-week tier passes below stay
+// defined for past buyers but are no longer offered. Before selling a 6-week
+// pass: the memberships code (stripe-webhook.js, AdminCheckIn.tsx) still
+// expires every tier 28 days after purchase and needs the cycle's dates.
+export const CYCLE = { dates: 'Jan 20 – Feb 24', starts: 'Jan 20' };
+
 // The 7 PM beginner class. Shown in Book & Pay but not sellable until Antonio
 // sets its price; then it needs a pass here and in api/_lib/priceCatalog.js.
 export const FOUNDATIONS_CLASS = {
@@ -310,7 +316,7 @@ export const FAQ_DATA: FAQItem[] = [
   },
   {
     question: 'How much do bachata classes cost in Tampa?',
-    answer: 'Drop-ins are $15 for 1 class or $25 for 2 (holiday special through Dec 23). 4-week tiers are $80.',
+    answer: 'Drop-ins are $15 for 1 class or $25 for 2 (holiday special through Dec 23). Our next 6-week cycle runs Jan 20 to Feb 24, price coming soon.',
     category: 'Pricing'
   },
   {

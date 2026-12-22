@@ -144,7 +144,7 @@ export const ReferralProgramSection: React.FC<ReferralProgramSectionProps> = ({ 
 
               <h3 className="text-xl font-bold text-white mb-2">$20 OFF Any Cycle</h3>
               <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                Bring 3 friends to join AI Urbano, and receive $20 OFF any 4-Week or 8-Week Progressive Bachata Cycle of your choice!
+                Bring 3 friends to join AI Urbano, and receive $20 OFF any 6-Week Bachata Cycle of your choice!
               </p>
             </div>
 
