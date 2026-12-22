@@ -12,7 +12,7 @@ interface StudentPortalModalProps {
   isOpen: boolean;
   onClose: () => void;
   savedPasses: TicketPass[];
-  onOpenBooking: (passTypeId?: string, quantity?: number) => void;
+  onBuyPass: () => void;
 }
 
 const DEFAULT_DEMO_MEMBER: MemberUser = {
@@ -43,7 +43,7 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
   isOpen,
   onClose,
   savedPasses,
-  onOpenBooking
+  onBuyPass
 }) => {
   const [user, setUser] = useState<MemberUser | null>(null);
   const [selectedView, setSelectedView] = useState<
@@ -608,7 +608,7 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
                     <button
                       onClick={() => {
                         onClose();
-                        onOpenBooking('social-invasion-10');
+                        onBuyPass();
                       }}
                       className="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md"
                     >

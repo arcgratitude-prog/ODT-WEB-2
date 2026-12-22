@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { thirdFridayOf } from '../utils/eventSchedule';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Filter, Sparkles, Flame, Ticket, MapPin, Clock, ExternalLink, ArrowRight, Radio, CheckCircle, Share2 } from 'lucide-react';
+import { SOCIAL_EVENTS } from '../data/socialEvents';
+import { OPEN_HOUSE } from '../data/openHouse';
 import { STUDIO_INFO, CLASSES_DATA } from '../data/danceData';
 
 interface CalendarPageProps {
@@ -55,18 +57,17 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onOpenBooking, onNav
       isFeatured: true
     });
 
-    // Bachata Invasion — Friday, December 18, 2026
+    // Free open house (RSVP page at /openhouse)
     events.push({
-      id: 'invasion-dec18',
-      title: 'Bachata Invasion @ Dance Factory Tampa',
-      date: new Date(2026, 11, 18),
-      timeStr: '8:00 PM – 1:00 AM',
-      category: 'social',
+      id: 'openhouse',
+      title: 'Free Bachata Open House @ Dance Factory Tampa',
+      date: OPEN_HOUSE.date,
+      timeStr: '7:00 PM – 10:00 PM',
+      category: 'open-house',
       location: 'Dance Factory Tampa (334 Westshore Plaza, Unit A10, Tampa, FL)',
-      passTypeId: 'social-invasion-10',
-      description: '8 PM class with Albina & Isaac, then social dancing 9 PM–1 AM with DJ Mambo Tribe.',
-      badge: '★ SOCIAL',
-      color: 'from-fuchsia-500 to-purple-700 text-white',
+      description: 'Three classes with Albina & Isaac, beginner to intermediate, plus a mini social. Free with RSVP.',
+      badge: 'FREE · RSVP',
+      color: 'from-emerald-500 to-teal-600 text-white',
       isFeatured: true
     });
 
@@ -86,7 +87,9 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onOpenBooking, onNav
 
     // 1c. AI Urbano Lab Night — every 3rd Friday of the month. Generated
     // for the next 12 months so no date ever needs hand-updating.
-    for (let i = 0; i < 12; i++) {
+    // Hidden while Lab Night is "Date TBA" on the Social page.
+    const labNightOpen = SOCIAL_EVENTS.some((e) => e.id === 'labnight' && e.open);
+    for (let i = 0; labNightOpen && i < 12; i++) {
       const labDate = thirdFridayOf(today.getFullYear(), today.getMonth() + i);
       events.push({
         id: `labnight-${labDate.getFullYear()}-${labDate.getMonth() + 1}`,
@@ -145,6 +148,11 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onOpenBooking, onNav
     const todayMidnight = new Date();
     todayMidnight.setHours(0, 0, 0, 0);
     return events.filter((e) => e.date >= todayMidnight);
+  };
+
+  const bookOrRsvp = (evt: CalendarEvent) => {
+    if (evt.category === 'open-house') window.location.href = OPEN_HOUSE.url;
+    else onOpenBooking(evt.passTypeId);
   };
 
   const allEvents = generateEvents();
@@ -452,11 +460,11 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onOpenBooking, onNav
                     </button>
                   ) : (
                     <button
-                      onClick={() => onOpenBooking(evt.passTypeId)}
+                      onClick={() => bookOrRsvp(evt)}
                       className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg shadow-red-600/30"
                     >
                       <Ticket className="w-4 h-4 text-white" />
-                      <span>Reserve Pass</span>
+                      <span>{evt.category === 'open-house' ? 'RSVP free' : 'Reserve Pass'}</span>
                     </button>
                   )}
 
@@ -517,14 +525,14 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onOpenBooking, onNav
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <button
                 onClick={() => {
-                  const pass = activeEvent.passTypeId;
+                  const evt = activeEvent;
                   setActiveEvent(null);
-                  onOpenBooking(pass);
+                  bookOrRsvp(evt);
                 }}
                 className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-red-600/40"
               >
                 <Ticket className="w-4 h-4" />
-                <span>Get Pass Now</span>
+                <span>{activeEvent.category === 'open-house' ? 'RSVP free' : 'Get Pass Now'}</span>
               </button>
 
               <a

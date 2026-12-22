@@ -4,6 +4,7 @@ import { ArrowRight, ArrowDown, ChevronDown, MapPin, Users, Ticket, Smartphone }
 import { CLASSES_DATA, PRACTICE_HOUR, PASS_OPTIONS, STUDIO_INFO } from '../../data/danceData';
 import { PassesSection } from './PassesSection';
 import { VisitSection, FaqSection } from './InfoSections';
+import { OpenHouseBanner } from './OpenHouseBanner';
 import soloImg from '../../assets/images/urban/solo.jpg';
 import classImg from '../../assets/images/urban/classwide.jpg';
 import streaksImg from '../../assets/images/urban/streaks.jpg';
@@ -119,6 +120,8 @@ export const ClassPage: React.FC<ClassPageProps> = ({ onOpenBooking, onOpenDropI
           </motion.div>
         </div>
       </section>
+
+      <div className="relative px-5 pt-6 max-w-5xl mx-auto"><OpenHouseBanner className="sm:max-w-md" /></div>
 
       {/* LINEUP */}
       <section id="lineup" className="graffiti-bg px-5 py-16 max-w-5xl mx-auto">

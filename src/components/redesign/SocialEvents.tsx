@@ -27,8 +27,15 @@ export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBoo
 
   // Event deep links (/invasion etc.) open the details straight away.
   useEffect(() => {
-    if (initialId && SOCIAL_EVENTS.find((e) => e.id === initialId)?.open) setSheetOpen(true);
+    if (initialId && SOCIAL_EVENTS.find((e) => e.id === initialId && e.open && !e.rsvpUrl)) setSheetOpen(true);
   }, [initialId]);
+
+  // Tapping the front flyer: free RSVP events go straight to their page.
+  const openEvent = (e: SocialEvent) => {
+    if (!e.open) return;
+    if (e.rsvpUrl) window.location.href = e.rsvpUrl;
+    else setSheetOpen(true);
+  };
 
   const buy = (passId: string) => {
     setSheetOpen(false);
@@ -45,7 +52,7 @@ export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBoo
           Pick a <span className="text-[#ff2e93]">party</span>
         </h1>
         <p className="mt-3 text-base text-white/80 flex items-center gap-2">
-          <Hand className="w-5 h-5 text-[#2ee8ff] shrink-0" /> Swipe the flyers. Tap one for tickets.
+          <Hand className="w-5 h-5 text-[#2ee8ff] shrink-0" /> Swipe the flyers. Tap one to get in.
         </p>
       </div>
 
@@ -71,7 +78,7 @@ export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBoo
               <motion.button
                 key={e.id}
                 type="button"
-                onClick={() => (isFront ? e.open && setSheetOpen(true) : setActiveId(e.id))}
+                onClick={() => (isFront ? openEvent(e) : setActiveId(e.id))}
                 aria-label={isFront ? `Open ${e.name}` : `Show ${e.name}`}
                 className="absolute left-1/2 top-0 w-[72%] sm:w-[320px] aspect-square -ml-[36%] sm:-ml-[160px] rounded-[28px] overflow-hidden text-left ring-1 ring-white/15"
                 animate={{
@@ -94,7 +101,7 @@ export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBoo
                 )}
                 {isFront && e.open && (
                   <span className="absolute bottom-3 right-3 rounded-full odt-cta px-3.5 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-lg">
-                    Tap for tickets
+                    {e.rsvpUrl ? 'RSVP' : 'Tap for tickets'}
                   </span>
                 )}
               </motion.button>
@@ -125,7 +132,15 @@ export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBoo
 
       {/* One obvious button under the carousel */}
       <div className="relative mt-6 px-5 max-w-md mx-auto">
-        {ev.open ? (
+        {ev.open && ev.rsvpUrl ? (
+          <a href={ev.rsvpUrl} className="w-full odt-cta odt-sheen rounded-3xl h-16 px-6 flex items-center justify-between text-white">
+            <span className="text-left">
+              <span className="block font-anton uppercase text-2xl leading-none">{ev.cta}</span>
+              <span className="block text-xs text-white/85 mt-1">{ev.name} · {ev.dateLine.split('·')[0].trim()}</span>
+            </span>
+            <ArrowRight className="w-6 h-6" />
+          </a>
+        ) : ev.open ? (
           <button onClick={() => buy(ev.passId)} className="w-full odt-cta odt-sheen rounded-3xl h-16 px-6 flex items-center justify-between text-white">
             <span className="text-left">
               <span className="block font-anton uppercase text-2xl leading-none">Buy ticket</span>
@@ -138,7 +153,7 @@ export const SocialEvents: React.FC<SocialEventsProps> = ({ initialId, onOpenBoo
             {ev.name} · {ev.closedLabel ?? 'Date TBA'}
           </div>
         )}
-        {ev.open && (
+        {ev.open && !ev.rsvpUrl && (
           <button onClick={() => setSheetOpen(true)} className="mt-3 w-full text-sm text-white/70 underline underline-offset-4">
             See party details
           </button>

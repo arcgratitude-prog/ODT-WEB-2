@@ -51,7 +51,7 @@ export default function App() {
   const [showGate, setShowGate] = useState<boolean>(() => !deepLinkTab && pathPage() === null);
   const [savedPasses, setSavedPasses] = useState<TicketPass[]>([]);
   const [isBookingOpen, setIsBookingOpen] = useState<boolean>(false);
-  const [bookingPassTypeId, setBookingPassTypeId] = useState<string>('social-invasion-10');
+  const [bookingPassTypeId, setBookingPassTypeId] = useState<string>('dropin-1');
   const [bookingClassTimes, setBookingClassTimes] = useState<string[]>([]);
   const [bookingQuantity, setBookingQuantity] = useState<number>(1);
   const [isSavedPassesOpen, setIsSavedPassesOpen] = useState<boolean>(false);
@@ -376,7 +376,10 @@ export default function App() {
         isOpen={isStudentPortalOpen}
         onClose={() => setIsStudentPortalOpen(false)}
         savedPasses={savedPasses}
-        onOpenBooking={handleOpenBooking}
+        onBuyPass={() => {
+          goToSitePage('class');
+          setTimeout(() => document.getElementById('passes')?.scrollIntoView({ behavior: 'smooth' }), 400);
+        }}
       />
 
       {/* Privacy & Refund Policy overlay — reachable from the footer on

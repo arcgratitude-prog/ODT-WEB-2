@@ -1,11 +1,12 @@
-import invasionFlyer from '../assets/images/urban/invasion-flyer.jpg';
+import openHouseFlyer from '../assets/images/urban/openhouse-flyer.jpg';
+import { OPEN_HOUSE, openHouseIsUpcoming } from './openHouse';
 
 // Everything the Social page shows comes from this list. To open or close
 // an event's ticket sales, flip `open`. Pass ids must match PASS options in
 // danceData.ts / TicketModal.tsx (prices are enforced on the server in
 // api/_lib/priceCatalog.js — changing a price here alone changes nothing).
 export interface SocialEvent {
-  id: 'invasion' | 'locura' | 'labnight';
+  id: 'openhouse' | 'invasion' | 'locura' | 'labnight';
   name: string;
   tagline: string;
   month: string; // big date block, e.g. "NOV"
@@ -14,6 +15,7 @@ export interface SocialEvent {
   open: boolean;
   closedLabel?: string; // shown instead of the price when open is false
   flyer?: string; // closed events show a greyed-out name card instead
+  rsvpUrl?: string; // free RSVP event: buttons open this page instead of checkout
   passId: string;
   price: number;
   cta: string;
@@ -23,23 +25,37 @@ export interface SocialEvent {
   addOn?: { title: string; detail: string; price: number; passId: string; cta: string };
 }
 
-export const SOCIAL_EVENTS: SocialEvent[] = [
+const ALL_EVENTS: SocialEvent[] = [
+  {
+    id: 'openhouse',
+    name: 'Open House',
+    tagline: 'New year. New moves.',
+    month: 'JAN',
+    day: '13',
+    dateLine: `Wednesday, Jan 13 · ${OPEN_HOUSE.time}`,
+    open: true,
+    flyer: openHouseFlyer,
+    rsvpUrl: OPEN_HOUSE.url,
+    passId: '',
+    price: 0,
+    cta: 'RSVP free',
+    lineup: [],
+  },
   {
     id: 'invasion',
     name: 'Bachata Invasion',
     tagline: '90% bachata · 10% salsa',
-    month: 'DEC',
-    day: '18',
-    dateLine: 'Friday, Dec 18 · 8 PM–1 AM',
-    open: true,
-    flyer: invasionFlyer,
+    month: 'NEXT',
+    day: 'TBA',
+    dateLine: 'Date TBA',
+    open: false,
+    closedLabel: 'Date TBA',
     passId: 'social-invasion-10',
     price: 12,
     cta: 'Buy ticket',
-    priceNote: 'Free parking. Located inside Westshore Plaza Mall, 334 Westshore Plaza, Unit A10, Tampa, FL 33609.',
     lineup: [
       { time: '8–9 PM', title: 'Class', who: 'Albina & Isaac (AI Urbano / ODT)' },
-      { time: '9 PM–1 AM', title: 'Social dancing', who: 'DJ Mambo Tribe · 90% bachata / 10% salsa' },
+      { time: '9 PM–1 AM', title: 'Social dancing' },
     ],
   },
   {
@@ -79,3 +95,5 @@ export const SOCIAL_EVENTS: SocialEvent[] = [
     ],
   },
 ];
+
+export const SOCIAL_EVENTS: SocialEvent[] = ALL_EVENTS.filter((e) => e.id !== 'openhouse' || openHouseIsUpcoming());

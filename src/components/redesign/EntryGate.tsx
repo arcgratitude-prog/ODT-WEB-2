@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
+import { OpenHouseBanner } from './OpenHouseBanner';
 import alleyImg from '../../assets/images/urban/graffiti-alley.jpg';
 
 export type SitePage = 'social' | 'class';
@@ -61,7 +62,7 @@ export const EntryGate: React.FC<EntryGateProps> = ({ onChoose }) => {
             Where do you want to go?
           </motion.p>
 
-          <div className="mt-6 grid gap-3">
+          <div className="mt-6 grid grid-cols-1 gap-3">
             {choices.map((c, i) => (
               <motion.button
                 key={c.page}
@@ -87,6 +88,13 @@ export const EntryGate: React.FC<EntryGateProps> = ({ onChoose }) => {
                 </span>
               </motion.button>
             ))}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.84, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <OpenHouseBanner />
+            </motion.div>
           </div>
         </div>
       </div>
