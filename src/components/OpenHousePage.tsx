@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { initMetaPixel, trackLead } from '../utils/metaPixel';
 
 // Standalone RSVP page for the free AI Urbano Open House.
 // Lives at officialdancetheory.com/openhouse (flyer QR points here).
@@ -53,6 +54,8 @@ export function OpenHousePage() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
 
+  useEffect(() => { initMetaPixel(); }, []);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -68,6 +71,8 @@ export function OpenHousePage() {
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
       setStatus('done');
+      // Count new RSVPs only: not repeat sign-ups, not the bot trap.
+      if (!data.already && !website) trackLead('Open House RSVP');
     } catch (err: any) {
       setError(err.message || 'Something went wrong. Please try again.');
       setStatus('error');
