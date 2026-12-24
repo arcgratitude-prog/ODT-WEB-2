@@ -4,6 +4,7 @@
 const PIXEL_IDS = [
   '1816269039485718', // AI Urbano ad account
   '4058781334417430', // Vanta 1 ad account, for the open house ad test
+  '1742913530695617', // Open House RSVP, for the dance ads
 ];
 
 type Fbq = ((...args: unknown[]) => void) & {
