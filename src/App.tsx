@@ -7,6 +7,7 @@ import { SocialPage } from './components/redesign/SocialPage';
 import { SiteFooter as Footer } from './components/redesign/InfoSections';
 import { InAppBrowserNotice } from './components/InAppBrowserNotice';
 import { TicketPass } from './types';
+import { IS_SPLIT, SITE, siteUrl } from './site';
 
 // Everything below downloads only when it is opened, so the Social and Class
 // pages stay light on phones.
@@ -50,6 +51,8 @@ export default function App() {
   // buttons); /classes and /socials (and the event deep links above) skip
   // it and open that page directly.
   const pathPage = (): 'home' | 'social' | null => {
+    if (SITE === 'classes') return 'home';
+    if (SITE === 'socials') return 'social';
     if (typeof window === 'undefined') return null;
     const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
     if (path === '/classes' || path === '/class') return 'home';
@@ -158,7 +161,12 @@ export default function App() {
   // entry so the phone's back button returns to the previous screen.
   const goToSitePage = (page: SitePage) => {
     const target = page === 'class' ? 'home' : 'social';
-    const url = page === 'class' ? '/classes' : '/socials';
+    const site = page === 'class' ? 'classes' : 'socials';
+    if (IS_SPLIT && SITE !== site) {
+      window.location.href = siteUrl(site);
+      return;
+    }
+    const url = IS_SPLIT ? '/' : page === 'class' ? '/classes' : '/socials';
     if (window.location.pathname !== url) {
       try {
         window.history.pushState({ odtPage: target }, '', url + window.location.search);
@@ -272,7 +280,7 @@ export default function App() {
 
       <LayoutGroup>
         <AnimatePresence>
-          {showGate && <EntryGate onChoose={goToSitePage} />}
+          {!IS_SPLIT && showGate && <EntryGate onChoose={goToSitePage} />}
         </AnimatePresence>
 
         {!showGate && (
@@ -281,6 +289,10 @@ export default function App() {
             onSwitch={goToSitePage}
             onOpenExtra={(page) => handleNavigate(page)}
             onLogoClick={() => {
+              if (IS_SPLIT) {
+                goToSitePage(SITE === 'socials' ? 'social' : 'class');
+                return;
+              }
               if (deepLinkTab || window.location.pathname === '/') {
                 goToSitePage(sitePage ?? 'class');
                 return;
@@ -303,7 +315,7 @@ export default function App() {
           transition={{ duration: 0.35, ease: 'easeOut' }}
         >
         <Suspense fallback={<div className="min-h-screen" />}>
-        {currentPage === 'social' ? (
+        {SITE !== 'classes' && currentPage === 'social' ? (
           <div className="min-h-[80vh]">
             <SocialPage
               initialTab={deepLinkTab ?? undefined}
@@ -344,7 +356,7 @@ export default function App() {
             <Footer onOpenPolicy={() => setIsPolicyOpen(true)} />
           </div>
         ) : (
-          <>
+          SITE !== 'socials' && <>
             <ClassPage
               onOpenBooking={handleOpenBooking}
               onOpenDropInBooking={handleOpenDropInBooking}

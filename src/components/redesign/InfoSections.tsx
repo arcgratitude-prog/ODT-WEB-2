@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Navigation, Copy, Check, Car, DoorOpen, Plus, Instagram } from 'lucide-react';
 import { STUDIO_INFO, FAQ_DATA } from '../../data/danceData';
+import { SITE } from '../../site';
 
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
@@ -107,7 +108,7 @@ export const SiteFooter: React.FC<{ onOpenPolicy: () => void }> = ({ onOpenPolic
       <div className="-mt-6 sm:-mt-12 grid gap-8 sm:grid-cols-2">
         <div>
           <p className="font-anton uppercase text-3xl text-white">Official Dance Theory</p>
-          <p className="mt-2 text-sm text-white/60 max-w-xs">Urban bachata classes and socials in Tampa, FL. {STUDIO_INFO.fullAddress}.</p>
+          <p className="mt-2 text-sm text-white/60 max-w-xs">Urban bachata {SITE === 'classes' ? 'classes' : SITE === 'socials' ? 'socials' : 'classes and socials'} in Tampa, FL. {STUDIO_INFO.fullAddress}.</p>
         </div>
         <div className="flex sm:justify-end gap-2 items-start">
           <a

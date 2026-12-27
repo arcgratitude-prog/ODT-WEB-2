@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, User, CalendarDays, Star, Gift, Ticket, Instagram, ArrowUpRight } from 'lucide-react';
+import { Menu, X, Flame, GraduationCap, User, CalendarDays, Star, Gift, Ticket, Instagram, ArrowUpRight } from 'lucide-react';
 import { STUDIO_INFO } from '../../data/danceData';
+import { IS_SPLIT, SITE } from '../../site';
 import type { SitePage } from './EntryGate';
 
 type ExtraPage = 'schedule' | 'review' | 'referral';
@@ -35,10 +36,15 @@ export const GlassHeader: React.FC<GlassHeaderProps> = ({
 
   const menuItems = [
     { label: 'Full calendar', icon: CalendarDays, onClick: close(() => onOpenExtra('schedule')) },
+    ...(SITE === 'classes' ? [{ label: 'Socials & parties', icon: Flame, onClick: close(() => onSwitch('social')) }] : []),
+    ...(SITE === 'socials' ? [{ label: 'Bachata classes', icon: GraduationCap, onClick: close(() => onSwitch('class')) }] : []),
     { label: 'My passes', icon: Ticket, onClick: close(onOpenSavedPasses) },
     { label: 'Sign in / My account', icon: User, onClick: close(onOpenStudentPortal) },
-    { label: 'Refer a friend', icon: Gift, onClick: close(() => onOpenExtra('referral')) },
-    { label: 'Reviews', icon: Star, onClick: close(() => onOpenExtra('review')) },
+    // Referrals and reviews are about the classes, so the socials site skips them.
+    ...(SITE !== 'socials' ? [
+      { label: 'Refer a friend', icon: Gift, onClick: close(() => onOpenExtra('referral')) },
+      { label: 'Reviews', icon: Star, onClick: close(() => onOpenExtra('review')) },
+    ] : []),
   ];
 
   return (
@@ -49,8 +55,10 @@ export const GlassHeader: React.FC<GlassHeaderProps> = ({
             ODT<span className="text-[#ff2e93]">.</span>
           </button>
 
-          {/* Social / Class switch */}
-          <div className="relative flex items-center p-1 rounded-full bg-black/40 border border-white/10">
+          {/* Social / Class switch; each separate site just shows its name */}
+          {IS_SPLIT ? (
+            <span className="font-anton uppercase text-lg tracking-wide text-white">{SITE === 'socials' ? 'Socials' : 'Classes'}</span>
+          ) : <div className="relative flex items-center p-1 rounded-full bg-black/40 border border-white/10">
             {(['social', 'class'] as SitePage[]).map((p) => {
               const isActive = active === p;
               return (
@@ -79,7 +87,7 @@ export const GlassHeader: React.FC<GlassHeaderProps> = ({
                 </motion.button>
               );
             })}
-          </div>
+          </div>}
 
           <button
             onClick={() => setMenuOpen(!menuOpen)}

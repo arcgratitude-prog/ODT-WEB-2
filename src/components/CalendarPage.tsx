@@ -3,6 +3,7 @@ import { thirdFridayOf } from '../utils/eventSchedule';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Filter, Sparkles, Flame, Ticket, MapPin, Clock, ExternalLink, ArrowRight, Radio, CheckCircle, Share2 } from 'lucide-react';
 import { SOCIAL_EVENTS } from '../data/socialEvents';
 import { OPEN_HOUSE } from '../data/openHouse';
+import { IS_SPLIT, SITE } from '../site';
 import { STUDIO_INFO, CLASSES_DATA } from '../data/danceData';
 
 interface CalendarPageProps {
@@ -147,7 +148,11 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onOpenBooking, onNav
     // not exact time, so an event happening later today still shows.
     const todayMidnight = new Date();
     todayMidnight.setHours(0, 0, 0, 0);
-    return events.filter((e) => e.date >= todayMidnight);
+    return events.filter((e) => {
+      if (SITE === 'classes' && e.category === 'social') return false;
+      if (SITE === 'socials' && e.category === 'class') return false;
+      return e.date >= todayMidnight;
+    });
   };
 
   const bookOrRsvp = (evt: CalendarEvent) => {
@@ -232,14 +237,14 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onOpenBooking, onNav
         </h1>
 
         <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">
-          Explore upcoming Wednesday classes, special socials, and open house dates. Click any event to reserve your pass or sync to Google Calendar.
+          Explore upcoming {SITE === 'classes' ? 'Wednesday classes' : SITE === 'socials' ? 'special socials' : 'Wednesday classes, special socials,'} and open house dates. Click any event to reserve your pass or sync to Google Calendar.
         </p>
 
         {/* Category Filters & View Toggle */}
         <div className="pt-4 flex flex-wrap items-center justify-between gap-4 max-w-4xl mx-auto border-t border-white/10">
           
           {/* Category Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={`flex-wrap items-center gap-2 ${IS_SPLIT ? 'hidden' : 'flex'}`}>
             <span className="text-xs font-mono text-slate-400 font-bold uppercase mr-1">Filter:</span>
             {[
               { id: 'ALL', label: 'All Events' },
